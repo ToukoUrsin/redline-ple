@@ -1,0 +1,452 @@
+"""redline: an agent harness for engineering deliverables (PLE competition).
+
+redline drives one model through a task in four phases:
+
+1. brief    one tool-free call turns the task text into a checklist: every
+            deliverable (path, format, required content), every stated
+            requirement, and every action in the task's own systems.
+2. work     the tool-calling loop of the custom-openai reference harness
+            (agent_base.py, Apache-2.0, Google LLC), with an engineering
+            practice prompt and the checklist attached to the task.
+3. gate     when the model says it is done, the harness first asks it to check
+            its files against the checklist, then itself opens every
+            deliverable in the task container (exists, non-empty, parses as
+            its format). A missing or broken file sends the model back to work.
+4. redline  a second instance of the same model, with a fresh context and the
+            role of an independent checking engineer, inspects the
+            deliverables against the task and the checklist and returns
+            defects with evidence. The worker fixes the real ones; the gate
+            runs again.
+
+Settings (env): BRIEF (1), SELF_CHECK (1), GATE_ROUNDS (3), REVIEW_ROUNDS (1),
+REVIEW_MAX_MIN (30), TASK_BUDGET_MIN (0 = the task's own limit), plus the
+agent_base settings (REASONING_EFFORT, COMPACT_AT_TOKENS, MAX_OUTPUT_TOKENS).
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import os
+import re
+import sys
+import time
+from typing import Any, Awaitable, Callable
+
+import agent_base as base
+import taskbridge
+
+BRIEF = os.environ.get("BRIEF", "1") == "1"
+SELF_CHECK = os.environ.get("SELF_CHECK", "1") == "1"
+GATE_ROUNDS = int(os.environ.get("GATE_ROUNDS", "3"))
+REVIEW_ROUNDS = int(os.environ.get("REVIEW_ROUNDS", "1"))
+REVIEW_MAX_MIN = float(os.environ.get("REVIEW_MAX_MIN", "30"))
+TASK_BUDGET_MIN = float(os.environ.get("TASK_BUDGET_MIN", "0"))
+REVIEW_MIN_LEFT_MIN = 20  # skip the review when less time than this is left
+FENCE = chr(96) * 3
+
+PRACTICE = """
+
+How engineering deliverables are judged here:
+- Automated checks read the exact files, paths, formats, sheet and column names, field names and units the task \
+names. Follow every naming and format instruction literally; when the task gives a template, schema or list of \
+fields, reproduce it exactly.
+- Expert reviewers read your documents and your final answer. They reward: the governing requirement or code clause \
+cited for each check; every input traced to the document it came from (file, sheet, page or sheet number); \
+calculations with units and the formula used; a clear conclusion or disposition; and conflicts, gaps or superseded \
+information in the inputs flagged and resolved explicitly, never silently.
+- Read every input that could matter: drawings, schedules, specifications, logs, emails, tracking systems. Decisive \
+details hide in appendices, revision notes, footnotes and later messages that supersede earlier ones.
+- Compute with code (python3), keep the scripts, and cross-check each key result a second way (hand check, bounds, \
+another method). Check that numbers agree across all your files and your final answer.
+- When the task asks for an action in one of its systems (create a record, send a message, update a status), do it \
+with the task's tools and confirm it took effect.
+- Never end with a deliverable missing or half-written. If something cannot be finished, deliver the best complete \
+version and state the limitation inside it.
+- Final answer: the files you delivered (full paths), the key numbers and decisions, and how each requirement is met."""
+
+BRIEF_PROMPT = """You turn an engineering task into a checklist for the engineer who will do it. Read the task and \
+answer with ONLY a JSON object, no prose:
+{"deliverables": [{"path": "<the exact path or name the task gives, as written>", "format": "<docx|xlsx|csv|md|txt|\
+pdf|json|zip|ifc|dxf|py|other>", "must_contain": ["<each content item the task requires in this file>"]}],
+ "requirements": ["<each explicit requirement, constraint, check, limit or acceptance criterion the task states, one \
+per item, in the task's words>"],
+ "actions": ["<each action the task requires in its own systems or apps, e.g. create a work package, reply to an \
+email, close a case>"],
+ "final_answer": ["<what the task says the final answer must state, if anything>"]}
+Include everything the task states and nothing it does not."""
+
+REVIEW_SYSTEM = """You are a senior checking engineer. A colleague has just finished the task below, working in a \
+Linux container; you are doing the independent check before the work is issued. Your tools act in the same container: \
+bash (it starts in {workdir}) and read_file{mcp_note}. Do NOT change, move or delete any deliverable or input file; \
+put any scratch work under /tmp/redline-check/.
+
+Find the defects that would make an expert reviewer or an automated checker mark the work down:
+- a deliverable missing, empty, unreadable, at the wrong path, in the wrong format, or with wrong names, fields, \
+sheets, columns or units;
+- a stated requirement, constraint or action not met (check the task's systems too, if it asked for actions there);
+- calculation errors: recompute the key numbers yourself from the inputs, with code;
+- inputs ignored or misread (later revisions, footnotes, superseding emails), numbers that disagree between files or \
+with the final answer, claims without support, a missing conclusion.
+Report only defects you have evidence for; no style preferences. You have about {minutes} minutes.
+
+When done, answer without calling a tool, with ONLY a JSON object:
+{{"verdict": "pass" or "fix", "defects": [{{"severity": "high|medium|low", "where": "<file and section>", \
+"problem": "<what is wrong>", "evidence": "<what you checked and found>", "fix": "<what to change>"}}]}}
+
+THE TASK (as given to your colleague):
+{instruction}
+{checklist}"""
+
+GATE_SCRIPT = r'''
+import base64, glob, json, os, sys, zipfile
+paths = json.loads(base64.b64decode(sys.argv[1]).decode())
+wd = sys.argv[2]
+out = []
+def check(p, fmt):
+    ext = (fmt or os.path.splitext(p)[1].lstrip('.')).lower()
+    size = os.path.getsize(p)
+    if size == 0:
+        return "empty file"
+    try:
+        if ext in ("docx", "xlsx", "pptx", "zip"):
+            z = zipfile.ZipFile(p)
+            bad = z.testzip()
+            if bad:
+                return "corrupt zip member " + bad
+            names = z.namelist()
+            need = {"docx": "word/document.xml", "xlsx": "xl/workbook.xml", "pptx": "ppt/presentation.xml"}.get(ext)
+            if need and need not in names:
+                return "not a valid ." + ext + " (no " + need + ")"
+            if ext == "zip":
+                return "ok, %d bytes, %d entries: %s" % (size, len(names), ", ".join(names[:30]))
+            return "ok, %d bytes" % size
+        if ext == "pdf":
+            with open(p, "rb") as f:
+                return "ok, %d bytes" % size if f.read(5) == b"%PDF-" else "not a PDF (no %PDF- header)"
+        if ext == "json":
+            json.load(open(p, encoding="utf-8"))
+            return "ok, %d bytes" % size
+        if ext == "ifc":
+            with open(p, "rb") as f:
+                head = f.read(64)
+            return "ok, %d bytes" % size if head.startswith(b"ISO-10303-21") else "not an IFC STEP file"
+        if ext == "py":
+            compile(open(p, encoding="utf-8").read(), p, "exec")
+            return "ok, %d bytes, compiles" % size
+        return "ok, %d bytes" % size
+    except Exception as e:
+        return "cannot be opened as ." + ext + ": " + str(e)[:200]
+for item in paths:
+    raw, fmt = item.get("path", ""), item.get("format")
+    if not raw:
+        continue
+    p = raw if raw.startswith("/") else os.path.join(wd, raw)
+    hits = sorted(glob.glob(p)) if any(c in p for c in "*?[") else ([p] if os.path.exists(p) else [])
+    if not hits:
+        out.append({"path": raw, "status": "MISSING"})
+        continue
+    for h in hits[:50]:
+        if os.path.isdir(h):
+            files = [os.path.join(r, f) for r, _, fs in os.walk(h) for f in fs]
+            out.append({"path": h, "status": ("folder with %d files" % len(files)) if files else "EMPTY folder"})
+        else:
+            st = check(h, fmt if fmt not in (None, "", "other") else None)
+            out.append({"path": h, "status": st if st.startswith("ok") else "BROKEN: " + st})
+print(json.dumps(out))
+'''
+
+SELF_CHECK_PROMPT = """Before you finish, check your work against the checklist, using the files themselves, not \
+memory: open each deliverable and confirm every required item is in it, that its numbers agree with your \
+calculations and with each other, and that each required action in the task's systems took effect. Fix anything \
+missing or wrong. Then give your final answer."""
+
+
+def extract_json(text: str) -> Any:
+  """Returns the first JSON object found in text, or None."""
+  text = text.strip().replace(FENCE + "json", "").replace(FENCE, "")
+  start = text.find("{")
+  while start != -1:
+    depth = 0
+    for i in range(start, len(text)):
+      if text[i] == "{":
+        depth += 1
+      elif text[i] == "}":
+        depth -= 1
+        if depth == 0:
+          try:
+            return json.loads(text[start:i + 1])
+          except ValueError:
+            break
+    start = text.find("{", start + 1)
+  return None
+
+
+def checklist_text(brief: dict[str, Any] | None) -> str:
+  """Renders the brief as a short numbered checklist."""
+  if not brief:
+    return ""
+  lines = ["", "CHECKLIST (extracted from the task by the harness; the task text governs):"]
+  for n, d in enumerate(brief.get("deliverables") or [], 1):
+    if not isinstance(d, dict):
+      continue
+    items = "; ".join(str(x) for x in (d.get("must_contain") or [])[:25])
+    lines.append(f"D{n}. {d.get('path')} [{d.get('format')}]" + (f": {items}" if items else ""))
+  for n, r in enumerate(brief.get("requirements") or [], 1):
+    lines.append(f"R{n}. {r}")
+  for n, a in enumerate(brief.get("actions") or [], 1):
+    lines.append(f"A{n}. {a}")
+  for n, f in enumerate(brief.get("final_answer") or [], 1):
+    lines.append(f"F{n}. final answer: {f}")
+  return "\n".join(lines)
+
+
+def worker_finish_margin(session: taskbridge.Session) -> float:
+  left = session.time_left()
+  return base.FINISH_MARGIN_SEC if left is None else min(base.FINISH_MARGIN_SEC, max(left, 0) / 4)
+
+
+class Worker(base.Agent):
+  """The base agent with a deadline of its own and a hook where it stops."""
+
+  def __init__(self, session: taskbridge.Session, deadline: float | None):
+    super().__init__(session)
+    self.deadline = deadline  # a time.monotonic() value, or None
+    self.speaks = True  # whether its answers become the task's final message
+    self.final_ask = ""  # what to ask for when time is up (default: the base summary)
+
+  async def finish(self, why: str) -> str:
+    if not self.final_ask:
+      return await super().finish(why)
+    saved = self.session.final_message
+    self.messages.append({"role": "user", "content": why + " " + self.final_ask})
+    try:
+      text = base.visible((await self.complete(tool_choice="none", head="")).text)
+    except Exception:  # pylint: disable=broad-except
+      text = ""
+    if not self.speaks:
+      self.session.final_message = saved
+    return text
+
+  def minutes_left(self) -> int | None:
+    left = self.session.time_left()
+    if self.deadline is not None:
+      own = self.deadline - time.monotonic()
+      left = own if left is None else min(left, own)
+    return None if left is None else int(max(left, 0) // 60)
+
+  async def loop(self, on_stop: Callable[[str], Awaitable[str | None]], until: float | None = None) -> str:
+    """The base tool loop; on_stop(text) returns a message to continue with, or None to end."""
+    nudges, head = 0, ""
+    while True:
+      left = self.session.time_left()
+      if left is not None and left < self.finish_margin:
+        return await self.finish("Time is almost up.")
+      if until is not None and time.monotonic() > until:
+        return await self.finish("Your time for this step is up.")
+      try:
+        reply = await self.complete(head=head)
+      except base.OutOfTime:
+        return await self.finish("Time is almost up, and the model is not answering.")
+      except base.CutOff:
+        return await self.finish("Time is almost up.")
+      arguments = [base.parse_arguments(call) for call in reply.calls.values()]
+      if reply.text or reply.calls:
+        self.messages.append(reply.message())
+      text = base.visible(head + reply.text)
+      if text and self.speaks:
+        self.session.final_message = text
+      if not reply.calls:
+        if base.visible(reply.text) and reply.finish == "length":
+          nudges, head = 0, head + reply.text
+          self.messages.append({"role": "user", "content": (
+              f"Your reply was cut off at the {self.max_output}-token output limit. Continue where it stopped,"
+              " and put long content in files with write_file rather than in a reply.")})
+          continue
+        if base.visible(reply.text) or nudges >= 2:
+          final = text or self.session.final_message
+          more = await on_stop(final)
+          if more is None:
+            return final
+          nudges, head = 0, ""
+          self.messages.append({"role": "user", "content": more})
+          continue
+        nudges += 1
+        self.messages.append({"role": "user", "content": (
+            "Continue the task; when it is done, answer with your summary of the deliverables.")})
+        continue
+      nudges, head = 0, ""
+      for call, args in zip(reply.calls.values(), arguments):
+        result = await self.run_tool(call["name"], args) if isinstance(args, dict) else args
+        if reply.finish == "length" and isinstance(args, str):
+          result += f" Your reply hit the {self.max_output}-token output limit; write large files in parts."
+        self.messages.append({"role": "tool", "tool_call_id": call["id"], "content": result})
+      minutes = self.minutes_left()
+      if until is not None:
+        step = int(max(until - time.monotonic(), 0) // 60)
+        minutes = step if minutes is None else min(minutes, step)
+      if minutes is not None:
+        self.messages[-1]["content"] += f"\n[{minutes} minutes left]"
+      if self.prompt_tokens > self.compact_at():
+        await self.compact()
+
+
+class Redline:
+  """One task: brief, work, gate, independent check, fix."""
+
+  def __init__(self, session: taskbridge.Session):
+    self.session = session
+    self.start = time.monotonic()
+    left = session.time_left()
+    budget = TASK_BUDGET_MIN * 60 if TASK_BUDGET_MIN > 0 else None
+    if left is not None and budget is not None:
+      budget = min(budget, left)
+    self.deadline = None if budget is None else self.start + budget
+    self.brief: dict[str, Any] | None = None
+    self.gates = 0
+    self.self_checked = False
+    self.stats: dict[str, Any] = {"brief": False, "self_check": 0, "gate_fail": 0, "review": []}
+
+  async def log(self, kind: str, data: Any) -> None:
+    await self.session.log("redline " + kind + " " + json.dumps(data)[:20000])
+
+  def left(self) -> float | None:
+    vals = [v for v in (self.session.time_left(),
+                        None if self.deadline is None else self.deadline - time.monotonic()) if v is not None]
+    return min(vals) if vals else None
+
+  async def make_brief(self) -> None:
+    probe = base.Agent(self.session)
+    probe.messages = [{"role": "system", "content": BRIEF_PROMPT},
+                      {"role": "user", "content": self.session.instruction}]
+    try:
+      reply = await probe.complete(tool_choice="none")
+      self.brief = extract_json(base.visible(reply.text))
+    except Exception as exc:  # the brief is an aid; it never stops the task
+      await self.log("brief_error", str(exc)[:500])
+      self.brief = None
+    if self.brief is not None and not isinstance(self.brief, dict):
+      self.brief = None
+    self.stats["brief"] = self.brief is not None
+    await self.log("brief", self.brief)
+
+  async def gate(self) -> list[dict[str, Any]]:
+    """Opens each deliverable in the container; returns the problems found."""
+    items = [d for d in (self.brief or {}).get("deliverables") or [] if isinstance(d, dict) and d.get("path")]
+    if not items:
+      return []
+    arg = base64.b64encode(json.dumps(items).encode()).decode()
+    script = base64.b64encode(GATE_SCRIPT.encode()).decode()
+    cmd = (f"echo {script} | base64 -d > /tmp/redline_gate.py && "
+           f"(python3 /tmp/redline_gate.py {arg} {self.session.workdir} || python /tmp/redline_gate.py {arg} "
+           f"{self.session.workdir})")
+    try:
+      res = await self.session.exec(cmd, 120)
+      out = json.loads((res.get("output") or "").strip().splitlines()[-1])
+    except Exception as exc:
+      await self.log("gate_error", str(exc)[:500])
+      return []
+    await self.log("gate", out)
+    return [o for o in out if not str(o.get("status", "")).startswith(("ok", "folder"))]
+
+  async def on_stop(self, final: str) -> str | None:
+    if SELF_CHECK and not self.self_checked and self.brief:
+      self.self_checked = True
+      self.stats["self_check"] += 1
+      return SELF_CHECK_PROMPT
+    if self.gates < GATE_ROUNDS:
+      problems = await self.gate()
+      if problems:
+        self.gates += 1
+        self.stats["gate_fail"] += 1
+        lines = "\n".join(f"- {p['path']}: {p['status']}" for p in problems)
+        return ("The harness opened your deliverables and found these problems:\n" + lines +
+                "\nIf a path differs from the task's wording only because the task allows it, say so; otherwise"
+                " create or repair the files at the paths the task requires, then give your final answer.")
+    return None
+
+  async def review(self, worker_final: str) -> dict[str, Any] | None:
+    left = self.left()
+    minutes = REVIEW_MAX_MIN if left is None else min(REVIEW_MAX_MIN, left / 60 * 0.35)
+    if minutes < 5 or (left is not None and left / 60 < REVIEW_MIN_LEFT_MIN):
+      return None
+    rev = Worker(self.session, self.deadline)
+    rev.speaks = False
+    rev.final_ask = "Stop checking now and answer with ONLY the JSON object of the defects you have found."
+    rev.tools = [t for t in base.TOOLS if t["function"]["name"] in ("bash", "read_file")]
+    mcp_note = ""
+    if self.session.mcp_servers:
+      mcp = await rev.connect_mcp()
+      mcp_note = " plus the task's own tools (use them only to look, never to change anything)" + mcp
+      rev.tools = [t for t in rev.tools if t["function"]["name"] not in ("write_file", "edit_file")]
+    rev.finish_margin = worker_finish_margin(self.session)
+    rev.messages = [
+        {"role": "system", "content": REVIEW_SYSTEM.format(
+            workdir=self.session.workdir, mcp_note=mcp_note, minutes=int(minutes),
+            instruction=self.session.instruction, checklist=checklist_text(self.brief))},
+        {"role": "user", "content": "Your colleague's final answer:\n\n" + (worker_final or "(none)") +
+         "\n\nCheck the work now."},
+    ]
+    saved = self.session.final_message
+    until = time.monotonic() + minutes * 60
+
+    async def done(_: str) -> str | None:
+      return None
+    try:
+      text = await rev.loop(done, until=until)
+    except Exception as exc:
+      await self.log("review_error", str(exc)[:500])
+      text = ""
+    self.session.final_message = saved  # the reviewer never speaks for the work
+    verdict = extract_json(text or "")
+    if not isinstance(verdict, dict):
+      verdict = {"verdict": "unparsed", "raw": (text or "")[:4000]}
+    await self.log("review", verdict)
+    return verdict
+
+  async def run(self) -> str:
+    if BRIEF:
+      await self.make_brief()
+    worker = Worker(self.session, self.deadline)
+    mcp = await worker.connect_mcp()
+    worker.finish_margin = worker_finish_margin(self.session)
+    minutes = worker.minutes_left()
+    worker.messages = [
+        {"role": "system", "content": base.SYSTEM.format(
+            workdir=self.session.workdir, mcp=mcp,
+            minutes=minutes if minutes is not None else "unlimited") + PRACTICE},
+        {"role": "user", "content": self.session.instruction + "\n" + checklist_text(self.brief)},
+    ]
+    final = await worker.loop(self.on_stop, until=self.deadline)
+    for _ in range(REVIEW_ROUNDS):
+      verdict = await self.review(final)
+      if not verdict:
+        break
+      defects = [d for d in verdict.get("defects") or [] if isinstance(d, dict)]
+      self.stats["review"].append({"verdict": verdict.get("verdict"), "defects": len(defects),
+                                   "high": sum(1 for d in defects if d.get("severity") == "high")})
+      if verdict.get("verdict") == "pass" or not defects:
+        break
+      left = self.left()
+      if left is not None and left < 300:
+        break
+      self.gates = 0
+      worker.messages.append({"role": "user", "content": (
+          "An independent checking engineer reviewed your deliverables and reported these defects:\n" +
+          json.dumps(defects, indent=1)[:30000] +
+          "\n\nVerify each one against the files and inputs. Fix every defect that is real; for any you are sure"
+          " is wrong, leave the work as it is. Then re-open the changed files to confirm, and give your final"
+          " answer (it replaces your previous one, so make it complete).")})
+      final = await worker.loop(self.on_stop, until=self.deadline)
+    await self.log("stats", self.stats)
+    return final
+
+
+async def solve(session: taskbridge.Session) -> str:
+  print(f"redline: workdir {session.workdir}, model {base.MODEL}, {len(session.mcp_servers)} MCP server(s)",
+        file=sys.stderr)
+  return await Redline(session).run()
+
+
+if __name__ == "__main__":
+  taskbridge.run(solve)
