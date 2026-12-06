@@ -43,6 +43,8 @@ REVIEW_ROUNDS = int(os.environ.get("REVIEW_ROUNDS", "1"))
 REVIEW_MAX_MIN = float(os.environ.get("REVIEW_MAX_MIN", "30"))
 TASK_BUDGET_MIN = float(os.environ.get("TASK_BUDGET_MIN", "0"))
 REVIEW_MIN_LEFT_MIN = 20  # skip the review when less time than this is left
+WATCH_FROM = int(os.environ.get("WATCH_FROM", "40"))  # rounds before the deliverable watch starts
+WATCH_EVERY = int(os.environ.get("WATCH_EVERY", "15"))
 FENCE = chr(96) * 3
 
 PRACTICE = """
@@ -235,9 +237,11 @@ class Worker(base.Agent):
       left = own if left is None else min(left, own)
     return None if left is None else int(max(left, 0) // 60)
 
-  async def loop(self, on_stop: Callable[[str], Awaitable[str | None]], until: float | None = None) -> str:
-    """The base tool loop; on_stop(text) returns a message to continue with, or None to end."""
-    nudges, head = 0, ""
+  async def loop(self, on_stop: Callable[[str], Awaitable[str | None]], until: float | None = None,
+                 on_turn: Callable[[int], Awaitable[str | None]] | None = None) -> str:
+    """The base tool loop; on_stop(text) returns a message to continue with, or None to end;
+    on_turn(n) may return a note to append after the n-th round of tool results."""
+    nudges, head, turns = 0, "", 0
     while True:
       left = self.session.time_left()
       if left is not None and left < self.finish_margin:
@@ -287,6 +291,11 @@ class Worker(base.Agent):
         minutes = step if minutes is None else min(minutes, step)
       if minutes is not None:
         self.messages[-1]["content"] += f"\n[{minutes} minutes left]"
+      turns += 1
+      if on_turn is not None:
+        note = await on_turn(turns)
+        if note:
+          self.messages[-1]["content"] += "\n" + note
       if self.prompt_tokens > self.compact_at():
         await self.compact()
 
@@ -348,6 +357,18 @@ class Redline:
       return []
     await self.log("gate", out)
     return [o for o in out if not str(o.get("status", "")).startswith(("ok", "folder"))]
+
+  async def on_turn(self, turns: int) -> str | None:
+    """Every WATCH_EVERY rounds after the first WATCH_FROM, checks that the deliverables exist."""
+    if turns < WATCH_FROM or turns % WATCH_EVERY or not self.brief:
+      return None
+    problems = [p for p in await self.gate() if p.get("status") in ("MISSING", "EMPTY folder", "BROKEN: empty file")]
+    if not problems:
+      return None
+    self.stats["watch_nudge"] = self.stats.get("watch_nudge", 0) + 1
+    paths = ", ".join(str(p["path"]) for p in problems)
+    return (f"[harness: after {turns} rounds of tool calls, these deliverables do not exist yet: {paths}. Only files"
+            " on disk are graded. Write a complete first version of each now, then keep improving it in place.]")
 
   async def on_stop(self, final: str) -> str | None:
     if SELF_CHECK and not self.self_checked and self.brief:
@@ -417,7 +438,7 @@ class Redline:
             minutes=minutes if minutes is not None else "unlimited") + PRACTICE},
         {"role": "user", "content": self.session.instruction + "\n" + checklist_text(self.brief)},
     ]
-    final = await worker.loop(self.on_stop, until=self.deadline)
+    final = await worker.loop(self.on_stop, until=self.deadline, on_turn=self.on_turn)
     for _ in range(REVIEW_ROUNDS):
       verdict = await self.review(final)
       if not verdict:
