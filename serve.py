@@ -50,6 +50,10 @@ WATCH_FROM = int(os.environ.get("WATCH_FROM", "40"))  # rounds before the delive
 WATCH_EVERY = int(os.environ.get("WATCH_EVERY", "15"))
 FENCE = chr(96) * 3
 THINK_CAP_RETRIES = int(os.environ.get("THINK_CAP_RETRIES", "6"))  # reasoning-only turns cut at the output limit
+# Ride out model-endpoint outages (5xx, 429, dropped streams) for up to ~30 min instead of the base's ~4 min:
+# a task should not be lost to a gateway blip. The base still stops waiting when the task's time runs out.
+base.RETRY_WAITS = tuple(int(x) for x in os.environ.get(
+    "RETRY_WAITS", "5,15,30,60,120,180,240,300,300,300,300").split(","))
 
 PRACTICE = """
 
