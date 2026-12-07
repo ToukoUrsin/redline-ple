@@ -25,6 +25,7 @@ agent_base settings (REASONING_EFFORT, COMPACT_AT_TOKENS, MAX_OUTPUT_TOKENS).
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import os
@@ -43,6 +44,8 @@ REVIEW_ROUNDS = int(os.environ.get("REVIEW_ROUNDS", "1"))
 REVIEW_MAX_MIN = float(os.environ.get("REVIEW_MAX_MIN", "30"))
 TASK_BUDGET_MIN = float(os.environ.get("TASK_BUDGET_MIN", "0"))
 REVIEW_MIN_LEFT_MIN = 20  # skip the review when less time than this is left
+AUDIT = os.environ.get("AUDIT", "1") == "1"  # a parallel read-only input audit, handed to the worker when done
+AUDIT_MAX_MIN = float(os.environ.get("AUDIT_MAX_MIN", "25"))
 WATCH_FROM = int(os.environ.get("WATCH_FROM", "40"))  # rounds before the deliverable watch starts
 WATCH_EVERY = int(os.environ.get("WATCH_EVERY", "15"))
 FENCE = chr(96) * 3
@@ -62,6 +65,9 @@ information in the inputs flagged and resolved explicitly, never silently.
 details hide in appendices, revision notes, footnotes and later messages that supersede earlier ones.
 - Compute with code (python3), keep the scripts, and cross-check each key result a second way (hand check, bounds, \
 another method). Check that numbers agree across all your files and your final answer.
+- Dispositions follow the record: when the inputs show a non-conformance, an exceeded limit or an unresolved \
+conflict, say so plainly, keep the affected item and any work that depends on it on hold until it is resolved, name \
+who must be told and whether the required notices were given, and list what must be supplied to close it.
 - When the task asks for an action in one of its systems (create a record, send a message, update a status), do it \
 with the task's tools and confirm it took effect.
 - Never end with a deliverable missing or half-written. If something cannot be finished, deliver the best complete \
@@ -174,6 +180,22 @@ for item in paths:
             out.append({"path": h, "status": st if st.startswith("ok") else "BROKEN: " + st})
 print(json.dumps(out))
 '''
+
+AUDIT_SYSTEM = """You are the document controller on an engineering team. A colleague is starting the task below right now; you audit its inputs in parallel so that nothing in them is missed. Your tools act in the same Linux container: bash (it starts in {workdir}) and read_file{mcp_note}. Do NOT create, change, move or delete any file outside /tmp/redline-audit/.
+
+Open every input the task provides or points to (documents, drawings, spreadsheets, logs, emails, records in the task's systems), including appendices, revision blocks, notes sheets and footnotes. Extract text from docx, xlsx and pdf with code. Then list what an expert checker would expect the deliverable to raise:
+- values that disagree between documents, or a test result outside the range a narrative or specification states;
+- dates, revisions or document numbers cited in one place that do not match the document itself;
+- superseded inputs (an older revision, an email or log entry that changes an earlier instruction);
+- obligations the inputs trigger: notices that had to be sent, to whom, and whether the record shows they were; hold points, limits and acceptance criteria that apply;
+- information that is missing and must be requested.
+Quote exact values and where each came from (file, sheet or page). Report only what you found in the files. You have about {minutes} minutes.
+
+When done, answer without calling a tool, with ONLY a JSON object:
+{{"findings": [{{"topic": "<short>", "sources": "<file and location of each side>", "finding": "<what disagrees, is superseded or is required, with the exact values>", "implication": "<what the deliverable must say or do about it>"}}]}}
+
+THE TASK (as given to your colleague):
+{instruction}"""
 
 SELF_CHECK_PROMPT = """Before you finish, check your work against the checklist, using the files themselves, not \
 memory: open each deliverable and confirm every required item is in it, that its numbers agree with your \
@@ -344,6 +366,9 @@ class Redline:
     self.gates = 0
     self.self_checked = False
     self.stats: dict[str, Any] = {"brief": False, "self_check": 0, "gate_fail": 0, "review": []}
+    self.findings: list[dict[str, Any]] = []
+    self.audit_task: asyncio.Task | None = None
+    self.audit_given = False
 
   async def log(self, kind: str, data: Any) -> None:
     await self.session.log("redline " + kind + " " + json.dumps(data)[:20000])
@@ -387,8 +412,22 @@ class Redline:
     await self.log("gate", out)
     return [o for o in out if not str(o.get("status", "")).startswith(("ok", "folder"))]
 
+  def audit_note(self) -> str | None:
+    """The input audit's findings, once, as soon as they are ready."""
+    if self.audit_given or self.audit_task is None or not self.audit_task.done():
+      return None
+    self.audit_given = True
+    if not self.findings:
+      return None
+    return ("[harness: a colleague audited the task's inputs in parallel. Verify each finding against the files; "
+            "for each one that holds, make sure your deliverables raise it and handle it:\n" + self.findings_text() + "]")
+
   async def on_turn(self, turns: int) -> str | None:
-    """Every WATCH_EVERY rounds after the first WATCH_FROM, checks that the deliverables exist."""
+    """Hands over the input audit when ready; every WATCH_EVERY rounds after the first WATCH_FROM, checks that
+    the deliverables exist."""
+    note = self.audit_note()
+    if note:
+      return note
     if turns < WATCH_FROM or turns % WATCH_EVERY or not self.brief:
       return None
     problems = [p for p in await self.gate() if p.get("status") in ("MISSING", "EMPTY folder", "BROKEN: empty file")]
@@ -400,6 +439,15 @@ class Redline:
             " on disk are graded. Write a complete first version of each now, then keep improving it in place.]")
 
   async def on_stop(self, final: str) -> str | None:
+    if self.audit_task is not None and not self.audit_given:
+      left = self.left()
+      try:  # wait for the audit (it is time-boxed) rather than finish without it
+        await asyncio.wait_for(asyncio.shield(self.audit_task), None if left is None else max(left / 4, 1))
+      except (asyncio.TimeoutError, Exception):
+        pass
+      note = self.audit_note()
+      if note:
+        return note + "\nThen give your final answer."
     if SELF_CHECK and not self.self_checked and self.brief:
       self.self_checked = True
       self.stats["self_check"] += 1
@@ -415,14 +463,10 @@ class Redline:
                 " create or repair the files at the paths the task requires, then give your final answer.")
     return None
 
-  async def review(self, worker_final: str) -> dict[str, Any] | None:
-    left = self.left()
-    minutes = REVIEW_MAX_MIN if left is None else min(REVIEW_MAX_MIN, left / 60 * 0.35)
-    if minutes < 5 or (left is not None and left / 60 < REVIEW_MIN_LEFT_MIN):
-      return None
+  async def reader(self, system: str, minutes: float, **fmt: Any) -> Worker:
+    """A read-only colleague (bash, read_file and the task's tools for looking) with its own time box."""
     rev = Worker(self.session, self.deadline)
     rev.speaks = False
-    rev.final_ask = "Stop checking now and answer with ONLY the JSON object of the defects you have found."
     rev.tools = [t for t in base.TOOLS if t["function"]["name"] in ("bash", "read_file")]
     mcp_note = ""
     if self.session.mcp_servers:
@@ -430,13 +474,50 @@ class Redline:
       mcp_note = " plus the task's own tools (use them only to look, never to change anything)" + mcp
       rev.tools = [t for t in rev.tools if t["function"]["name"] not in ("write_file", "edit_file")]
     rev.finish_margin = worker_finish_margin(self.session)
-    rev.messages = [
-        {"role": "system", "content": REVIEW_SYSTEM.format(
-            workdir=self.session.workdir, mcp_note=mcp_note, minutes=int(minutes),
-            instruction=self.session.instruction, checklist=checklist_text(self.brief))},
-        {"role": "user", "content": "Your colleague's final answer:\n\n" + (worker_final or "(none)") +
-         "\n\nCheck the work now."},
-    ]
+    rev.messages = [{"role": "system", "content": system.format(
+        workdir=self.session.workdir, mcp_note=mcp_note, minutes=int(minutes),
+        instruction=self.session.instruction, **fmt)}]
+    return rev
+
+  async def audit(self) -> None:
+    left = self.left()
+    minutes = AUDIT_MAX_MIN if left is None else min(AUDIT_MAX_MIN, left / 60 * 0.15)
+    if minutes < 5:
+      return
+    try:
+      aud = await self.reader(AUDIT_SYSTEM, minutes)
+      aud.final_ask = "Stop now and answer with ONLY the JSON object of the findings so far."
+      aud.messages.append({"role": "user", "content": "Audit the inputs now."})
+
+      async def done(_: str) -> str | None:
+        return None
+      text = await aud.loop(done, until=time.monotonic() + minutes * 60)
+    except Exception as exc:
+      await self.log("audit_error", str(exc)[:500])
+      return
+    found = extract_json(text or "")
+    if isinstance(found, dict) and isinstance(found.get("findings"), list):
+      self.findings = [f for f in found["findings"] if isinstance(f, dict)][:40]
+    self.stats["audit"] = len(self.findings)
+    await self.log("audit", self.findings)
+
+  def findings_text(self) -> str:
+    return "\n".join(f"- {f.get('topic')}: {f.get('finding')} [{f.get('sources')}] -> {f.get('implication')}"
+                     for f in self.findings)
+
+  async def review(self, worker_final: str) -> dict[str, Any] | None:
+    left = self.left()
+    minutes = REVIEW_MAX_MIN if left is None else min(REVIEW_MAX_MIN, left / 60 * 0.35)
+    if minutes < 5 or (left is not None and left / 60 < REVIEW_MIN_LEFT_MIN):
+      return None
+    rev = await self.reader(REVIEW_SYSTEM, minutes, checklist=checklist_text(self.brief))
+    rev.final_ask = "Stop checking now and answer with ONLY the JSON object of the defects you have found."
+    audit = ""
+    if self.findings:
+      audit = ("\n\nAn input audit before the work found these points; check that each one that holds is raised and"
+               " handled in the deliverables:\n" + self.findings_text())
+    rev.messages.append({"role": "user", "content": "Your colleague's final answer:\n\n" + (worker_final or "(none)") +
+                         audit + "\n\nCheck the work now."})
     saved = self.session.final_message
     until = time.monotonic() + minutes * 60
 
@@ -457,6 +538,8 @@ class Redline:
   async def run(self) -> str:
     if BRIEF:
       await self.make_brief()
+    if AUDIT:
+      self.audit_task = asyncio.create_task(self.audit())
     worker = Worker(self.session, self.deadline)
     mcp = await worker.connect_mcp()
     worker.finish_margin = worker_finish_margin(self.session)
