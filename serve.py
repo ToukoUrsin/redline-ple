@@ -108,10 +108,33 @@ THE TASK (as given to your colleague):
 {checklist}"""
 
 GATE_SCRIPT = r'''
-import base64, glob, json, os, sys, zipfile
+import base64, glob, json, os, re, sys, zipfile
 paths = json.loads(base64.b64decode(sys.argv[1]).decode())
 wd = sys.argv[2]
 out = []
+ZIPPED = set()  # entries of the zip deliverables found, so files promised inside a zip are not called missing
+MARK = re.compile(r"placeholder|skeleton|\bTBD\b|\bTODO\b|to follow|lorem ipsum|values pending", re.I)
+def stub(text):
+    """A deliverable that is only a placeholder: little text and a placeholder marker."""
+    words = len(re.findall(r"[A-Za-z0-9]+", text))
+    return words < 150 and bool(MARK.search(text))
+def zip_stubs(z):
+    bad = []
+    for n in z.namelist()[:200]:
+        e = os.path.splitext(n)[1].lower()
+        try:
+            if e in (".md", ".txt", ".csv"):
+                t = z.read(n)[:200000].decode("utf-8", "replace")
+            elif e == ".docx":
+                import io
+                t = re.sub(r"<[^>]+>", " ", zipfile.ZipFile(io.BytesIO(z.read(n))).read("word/document.xml").decode("utf-8", "replace"))
+            else:
+                continue
+        except Exception:
+            continue
+        if stub(t):
+            bad.append(n)
+    return bad
 def check(p, fmt):
     ext = (fmt or os.path.splitext(p)[1].lstrip('.')).lower()
     size = os.path.getsize(p)
@@ -127,7 +150,16 @@ def check(p, fmt):
             need = {"docx": "word/document.xml", "xlsx": "xl/workbook.xml", "pptx": "ppt/presentation.xml"}.get(ext)
             if need and need not in names:
                 return "not a valid ." + ext + " (no " + need + ")"
+            if ext == "docx":
+                t = re.sub(r"<[^>]+>", " ", z.read("word/document.xml").decode("utf-8", "replace"))
+                if stub(t):
+                    return "PLACEHOLDER: the document is only a stub (%d bytes); write the real content" % size
             if ext == "zip":
+                ZIPPED.update(n.rstrip("/") for n in names)
+                ZIPPED.update(os.path.basename(n.rstrip("/")) for n in names)
+                s = zip_stubs(z)
+                if s:
+                    return "PLACEHOLDER: %s inside the zip %s only a stub; write the real content" % (", ".join(s), "is" if len(s) == 1 else "are")
                 return "ok, %d bytes, %d entries: %s" % (size, len(names), ", ".join(names[:30]))
             return "ok, %d bytes" % size
         if ext == "pdf":
@@ -143,6 +175,9 @@ def check(p, fmt):
         if ext == "py":
             compile(open(p, encoding="utf-8").read(), p, "exec")
             return "ok, %d bytes, compiles" % size
+        if ext in ("md", "txt", "csv") and size < 20000:
+            if stub(open(p, encoding="utf-8", errors="replace").read()):
+                return "PLACEHOLDER: the file is only a stub (%d bytes); write the real content" % size
         return "ok, %d bytes" % size
     except Exception as e:
         return "cannot be opened as ." + ext + ": " + str(e)[:200]
@@ -150,6 +185,12 @@ for item in paths:
     raw, fmt = item.get("path", ""), item.get("format")
     if not raw:
         continue
+    alts = []
+    if " (or " in raw:  # "report.md (or .pdf / .docx)": the stem with any of the extensions named
+        raw, rest = raw.split(" (or ", 1)
+        stem = os.path.splitext(raw.strip())[0]
+        alts = [stem + e for e in re.findall(r"\.[A-Za-z0-9]+", rest)]
+        raw = raw.strip()
     p = raw if raw.startswith("/") else os.path.join(wd, raw)
     hits = sorted(glob.glob(p)) if any(c in p for c in "*?[") else ([p] if os.path.exists(p) else [])
     if not hits and not raw.startswith("/") and not any(c in raw for c in "*?["):
@@ -168,8 +209,13 @@ for item in paths:
                 if os.path.exists(cand):
                     hits = [cand]
                     break
+    for a in alts:
+        if hits:
+            break
+        ap = a if a.startswith("/") else os.path.join(wd, a)
+        hits = [ap] if os.path.exists(ap) else []
     if not hits:
-        out.append({"path": raw, "status": "MISSING"})
+        out.append({"path": raw, "status": "MISSING", "alts": [os.path.basename(a) for a in alts]})
         continue
     for h in hits[:50]:
         if os.path.isdir(h):
@@ -178,6 +224,12 @@ for item in paths:
         else:
             st = check(h, fmt if fmt not in (None, "", "other") else None)
             out.append({"path": h, "status": st if st.startswith("ok") else "BROKEN: " + st})
+for o in out:  # promised inside a zip deliverable that exists: the zip holds it
+    if o["status"] == "MISSING":
+        names = [o["path"].strip("./"), os.path.basename(o["path"])] + o.get("alts", [])
+        if any(n in ZIPPED for n in names):
+            o["status"] = "ok, inside the zip deliverable"
+    o.pop("alts", None)
 print(json.dumps(out))
 '''
 
@@ -430,13 +482,15 @@ class Redline:
       return note
     if turns < WATCH_FROM or turns % WATCH_EVERY or not self.brief:
       return None
-    problems = [p for p in await self.gate() if p.get("status") in ("MISSING", "EMPTY folder", "BROKEN: empty file")]
+    problems = [p for p in await self.gate() if p.get("status") in ("MISSING", "EMPTY folder", "BROKEN: empty file")
+                or "PLACEHOLDER" in str(p.get("status"))]
     if not problems:
       return None
     self.stats["watch_nudge"] = self.stats.get("watch_nudge", 0) + 1
-    paths = ", ".join(str(p["path"]) for p in problems)
-    return (f"[harness: after {turns} rounds of tool calls, these deliverables do not exist yet: {paths}. Only files"
-            " on disk are graded. Write a complete first version of each now, then keep improving it in place.]")
+    paths = "; ".join(f"{p['path']} ({p['status']})" for p in problems)
+    return (f"[harness: after {turns} rounds of tool calls, these deliverables are missing or only stubs: {paths}. Only"
+            " files on disk are graded. Write a real first version of each now, with the results you have so far,"
+            " then keep improving it in place.]")
 
   async def on_stop(self, final: str) -> str | None:
     if self.audit_task is not None and not self.audit_given:
@@ -572,6 +626,8 @@ class Redline:
           " answer (it replaces your previous one, so make it complete).")})
       final = await worker.loop(self.on_stop, until=self.deadline)
     self.stats["thought_out"] = worker.thought_out
+    if not (final or "").strip():
+      final = await worker.finish("Your work time is over.")
     await self.log("stats", self.stats)
     return final
 
