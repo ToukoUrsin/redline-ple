@@ -46,6 +46,7 @@ REVIEW_MIN_LEFT_MIN = 20  # skip the review when less time than this is left
 WATCH_FROM = int(os.environ.get("WATCH_FROM", "40"))  # rounds before the deliverable watch starts
 WATCH_EVERY = int(os.environ.get("WATCH_EVERY", "15"))
 FENCE = chr(96) * 3
+THINK_CAP_RETRIES = int(os.environ.get("THINK_CAP_RETRIES", "6"))  # reasoning-only turns cut at the output limit
 
 PRACTICE = """
 
@@ -215,6 +216,7 @@ class Worker(base.Agent):
     super().__init__(session)
     self.deadline = deadline  # a time.monotonic() value, or None
     self.speaks = True  # whether its answers become the task's final message
+    self.thought_out = 0  # turns whose whole output budget went to hidden reasoning
     self.final_ask = ""  # what to ask for when time is up (default: the base summary)
 
   async def finish(self, why: str) -> str:
@@ -241,7 +243,7 @@ class Worker(base.Agent):
                  on_turn: Callable[[int], Awaitable[str | None]] | None = None) -> str:
     """The base tool loop; on_stop(text) returns a message to continue with, or None to end;
     on_turn(n) may return a note to append after the n-th round of tool results."""
-    nudges, head, turns = 0, "", 0
+    nudges, head, turns, think_caps = 0, "", 0, 0
     while True:
       left = self.session.time_left()
       if left is not None and left < self.finish_margin:
@@ -266,6 +268,17 @@ class Worker(base.Agent):
           self.messages.append({"role": "user", "content": (
               f"Your reply was cut off at the {self.max_output}-token output limit. Continue where it stopped,"
               " and put long content in files with write_file rather than in a reply.")})
+          continue
+        if not base.visible(reply.text) and reply.finish == "length" and think_caps < THINK_CAP_RETRIES:
+          # the whole output budget went to hidden reasoning: nothing was said or done.
+          # Not an empty turn; ask for action in smaller steps.
+          think_caps += 1
+          self.thought_out += 1
+          self.messages.append({"role": "user", "content": (
+              f"Your reasoning used the whole {self.max_output}-token output limit before you acted, so nothing"
+              " was written or run. Do not work the whole problem out in your head: act now with a tool call."
+              " Write a first working version of the deliverable (or a script that builds it) and refine it in"
+              " small steps, checking each with the tools.")})
           continue
         if base.visible(reply.text) or nudges >= 2:
           final = text or self.session.final_message
@@ -459,6 +472,7 @@ class Redline:
           " is wrong, leave the work as it is. Then re-open the changed files to confirm, and give your final"
           " answer (it replaces your previous one, so make it complete).")})
       final = await worker.loop(self.on_stop, until=self.deadline)
+    self.stats["thought_out"] = worker.thought_out
     await self.log("stats", self.stats)
     return final
 
