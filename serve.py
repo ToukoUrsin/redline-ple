@@ -67,7 +67,10 @@ details hide in appendices, revision notes, footnotes and later messages that su
 another method). Check that numbers agree across all your files and your final answer.
 - Dispositions follow the record: when the inputs show a non-conformance, an exceeded limit or an unresolved \
 conflict, say so plainly, keep the affected item and any work that depends on it on hold until it is resolved, name \
-who must be told and whether the required notices were given, and list what must be supplied to close it.
+who must be told and whether the required notices were given, and list what must be supplied to close it. Do not \
+hedge: a basis that is superseded, unverified or not shown to apply is not used, not even "provisionally" or "unless \
+shown otherwise"; require the proper new determination or document instead, and close nothing that still depends \
+on it. State each contractual or code obligation (inspections, notices, approvals) that applies and whether it was met.
 - When the task asks for an action in one of its systems (create a record, send a message, update a status), do it \
 with the task's tools and confirm it took effect.
 - Never end with a deliverable missing or half-written. If something cannot be finished, deliver the best complete \
