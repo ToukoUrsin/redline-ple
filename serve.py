@@ -146,6 +146,22 @@ for item in paths:
         continue
     p = raw if raw.startswith("/") else os.path.join(wd, raw)
     hits = sorted(glob.glob(p)) if any(c in p for c in "*?[") else ([p] if os.path.exists(p) else [])
+    if not hits and not raw.startswith("/") and not any(c in raw for c in "*?["):
+        # the brief may name a path relative to a folder other than the workdir: look for it by its tail
+        tail, seen = raw.strip("./"), 0
+        for root in [wd, "/filesystem", "/app", "/output", "/outputs", "/workspace", "/root"]:
+            if not os.path.isdir(root) or hits:
+                continue
+            base_depth = root.rstrip("/").count("/")
+            for r, ds, fs in os.walk(root):
+                seen += 1
+                if seen > 5000 or r.count("/") - base_depth >= 4:
+                    ds[:] = []
+                ds[:] = [d for d in ds if d not in (".git", "node_modules", "__pycache__", ".venv", "site-packages")]
+                cand = os.path.join(r, tail)
+                if os.path.exists(cand):
+                    hits = [cand]
+                    break
     if not hits:
         out.append({"path": raw, "status": "MISSING"})
         continue
