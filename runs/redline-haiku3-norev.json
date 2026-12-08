@@ -1,0 +1,408 @@
+[
+ {
+  "task": "backfeed-energization-reply",
+  "reward": 0.16393442622950818,
+  "inp": 2974562,
+  "cache": 2702410,
+  "out": 240229,
+  "min": 18.1,
+  "requests": 57,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "cooling-water-flush-plan",
+  "reward": 0.216667,
+  "inp": 22654741,
+  "cache": 20849662,
+  "out": 889454,
+  "min": 63,
+  "requests": 269,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "data-center-site-model",
+  "reward": 1,
+  "inp": 2698970,
+  "cache": 2575862,
+  "out": 960603,
+  "min": 73,
+  "requests": 112,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "data-hall-device-takeoff",
+  "reward": 0.173913,
+  "inp": 10564817,
+  "cache": 10218129,
+  "out": 253279,
+  "min": 63.1,
+  "requests": 149,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "data-hall-mep-routing-offset",
+  "reward": 0,
+  "inp": 1507622,
+  "cache": 1428411,
+  "out": 94461,
+  "min": 22.9,
+  "requests": 64,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "data-hall-mep-routing",
+  "reward": 0,
+  "inp": 3365161,
+  "cache": 3255409,
+  "out": 118894,
+  "min": 15.7,
+  "requests": 85,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "division-26-specifications",
+  "reward": 0.148764,
+  "inp": 45475153,
+  "cache": 42830647,
+  "out": 970009,
+  "min": 77.5,
+  "requests": 496,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "emergency-spillway-check",
+  "reward": 0.24324324324324326,
+  "inp": 10707907,
+  "cache": 10152009,
+  "out": 494263,
+  "min": 34.7,
+  "requests": 154,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "engineers-estimate-check",
+  "reward": 0.5434782608695652,
+  "inp": 11392787,
+  "cache": 9089983,
+  "out": 858858,
+  "min": 62.1,
+  "requests": 266,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "eor-review-corrections",
+  "reward": 0.14588235294117646,
+  "inp": 30190656,
+  "cache": 28239442,
+  "out": 1233626,
+  "min": 85.1,
+  "requests": 305,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "fill-compaction-acceptance",
+  "reward": 0.4722222222222222,
+  "inp": 5848395,
+  "cache": 5479889,
+  "out": 480781,
+  "min": 30.7,
+  "requests": 125,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "fire-solve-convergence",
+  "reward": 0.4496124031007752,
+  "inp": 14013230,
+  "cache": 13327884,
+  "out": 757971,
+  "min": 47,
+  "requests": 163,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "fire-test-validation-memo",
+  "reward": 0.6105769230769231,
+  "inp": 10094742,
+  "cache": 9590162,
+  "out": 666675,
+  "min": 44.8,
+  "requests": 119,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "footing-settlement-verification",
+  "reward": 0.3064516129032258,
+  "inp": 8136895,
+  "cache": 7628587,
+  "out": 674282,
+  "min": 40,
+  "requests": 126,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "foundation-strategy",
+  "reward": 0.35937500000000006,
+  "inp": 25031914,
+  "cache": 23218533,
+  "out": 997191,
+  "min": 130.1,
+  "requests": 336,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "frame-extension-method",
+  "reward": 0.3368,
+  "inp": 4136953,
+  "cache": 3892921,
+  "out": 403938,
+  "min": 23.7,
+  "requests": 83,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "heat-rejection-life-cycle-cost",
+  "reward": 0.278571,
+  "inp": 27599840,
+  "cache": 25831200,
+  "out": 908968,
+  "min": 68.3,
+  "requests": 303,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "landscape-sheet-revision",
+  "reward": 0.8961038961038961,
+  "inp": 8381526,
+  "cache": 7672235,
+  "out": 635203,
+  "min": 46,
+  "requests": 156,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "les-mesh-resolution",
+  "reward": 0.0975609756097561,
+  "inp": 5681597,
+  "cache": 5270099,
+  "out": 550041,
+  "min": 32.8,
+  "requests": 78,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "lv-cable-sizing",
+  "reward": 0,
+  "inp": 5152643,
+  "cache": 4924400,
+  "out": 1024020,
+  "min": 62.8,
+  "requests": 51,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "mv-conveyance-study",
+  "reward": 0.2483516483516484,
+  "inp": 42924737,
+  "cache": 39314600,
+  "out": 1385381,
+  "min": 112.7,
+  "requests": 433,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "permission-to-operate-memo",
+  "reward": 0.38636363636363635,
+  "inp": 5040957,
+  "cache": 4647695,
+  "out": 551006,
+  "min": 29.3,
+  "requests": 107,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "pre-application-capacity-response",
+  "reward": 0.8717948717948718,
+  "inp": 21206009,
+  "cache": 11435285,
+  "out": 1097706,
+  "min": 94.2,
+  "requests": 364,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "roof-deck-design",
+  "reward": 0,
+  "inp": 4211258,
+  "cache": 3990688,
+  "out": 954579,
+  "min": 62.6,
+  "requests": 45,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "seismic-diaphragm-shear",
+  "reward": 0.12268907563025211,
+  "inp": 10455849,
+  "cache": 10048491,
+  "out": 822420,
+  "min": 53.8,
+  "requests": 121,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "shoring-design-verification",
+  "reward": 0.38524590163934425,
+  "inp": 8512024,
+  "cache": 7978479,
+  "out": 639123,
+  "min": 47.1,
+  "requests": 116,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "solar-supplemental-review",
+  "reward": 0.8571428571428571,
+  "inp": 5230401,
+  "cache": 4864800,
+  "out": 368665,
+  "min": 34,
+  "requests": 107,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "solar-witness-test-package",
+  "reward": 0.5223880597014925,
+  "inp": 8444207,
+  "cache": 7896151,
+  "out": 547488,
+  "min": 36,
+  "requests": 176,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ },
+ {
+  "task": "wind-diaphragm-shear",
+  "reward": 0.22063492063492068,
+  "inp": 25443602,
+  "cache": 23621527,
+  "out": 1579150,
+  "min": 176.3,
+  "requests": 336,
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "stats": null,
+  "attempt": "1"
+ }
+]
