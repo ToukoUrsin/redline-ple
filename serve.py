@@ -18,8 +18,8 @@ redline drives one model through a task in four phases:
             defects with evidence. The worker fixes the real ones; the gate
             runs again.
 
-Settings (env): BRIEF (1), SELF_CHECK (1), GATE_ROUNDS (3), REVIEW_ROUNDS (1),
-REVIEW_MAX_MIN (30), TASK_BUDGET_MIN (0 = the task's own limit), plus the
+Settings (env): BRIEF (1), AUDIT (1), NOTES (1), SELF_CHECK (1), GATE_ROUNDS (3), REVIEW_ROUNDS (1),
+REVIEW_MAX_MIN (30), TASK_BUDGET_MIN (0 = the task's own limit), BUDGET_USD (0 = no spend cap), plus the
 agent_base settings (REASONING_EFFORT, COMPACT_AT_TOKENS, MAX_OUTPUT_TOKENS).
 """
 
@@ -48,6 +48,12 @@ AUDIT = os.environ.get("AUDIT", "1") == "1"  # a parallel read-only input audit,
 AUDIT_MAX_MIN = float(os.environ.get("AUDIT_MAX_MIN", "25"))
 WATCH_FROM = int(os.environ.get("WATCH_FROM", "40"))  # rounds before the deliverable watch starts
 WATCH_EVERY = int(os.environ.get("WATCH_EVERY", "15"))
+NOTES = os.environ.get("NOTES", "1") == "1"  # engineering practice notes in the worker's system prompt
+# Per-task model spend cap in USD at list prices (0 = none). Near the cap the worker is told to finish; past it the
+# task ends and the review is skipped. Prices per million tokens: uncached input, cached input, output.
+BUDGET_USD = float(os.environ.get("BUDGET_USD", "0"))
+PRICE = tuple(float(x) for x in os.environ.get("PRICE_USD_PER_M", "5,0.2,20").split(","))
+BUDGET_WARN = 0.7  # share of the budget at which the worker is told to finish
 FENCE = chr(96) * 3
 THINK_CAP_RETRIES = int(os.environ.get("THINK_CAP_RETRIES", "6"))  # reasoning-only turns cut at the output limit
 # Ride out model-endpoint outages (5xx, 429, dropped streams) for up to ~30 min instead of the base's ~4 min:
@@ -351,6 +357,10 @@ class Worker(base.Agent):
       self.session.final_message = saved
     return text
 
+  def over_budget(self) -> bool:
+    spend = getattr(self.session, "redline_spend", None)
+    return BUDGET_USD > 0 and spend is not None and spend.spent >= BUDGET_USD
+
   def minutes_left(self) -> int | None:
     left = self.session.time_left()
     if self.deadline is not None:
@@ -369,6 +379,8 @@ class Worker(base.Agent):
         return await self.finish("Time is almost up.")
       if until is not None and time.monotonic() > until:
         return await self.finish("Your time for this step is up.")
+      if self.over_budget():
+        return await self.finish("The compute budget for this task is spent.")
       try:
         reply = await self.complete(head=head)
       except base.OutOfTime:
@@ -443,6 +455,16 @@ class Redline:
     if left is not None and budget is not None:
       budget = min(budget, left)
     self.deadline = None if budget is None else self.start + budget
+    self.spent = 0.0  # model spend so far at list prices (USD), from the usage the agents report
+    self.budget_warned = False
+    report = session.usage
+
+    async def usage(model: str, input_tokens: int = 0, output_tokens: int = 0, cache_read_tokens: int = 0) -> None:
+      self.spent += (max(input_tokens - cache_read_tokens, 0) * PRICE[0] + cache_read_tokens * PRICE[1]
+                     + output_tokens * PRICE[2]) / 1e6
+      await report(model, input_tokens, output_tokens, cache_read_tokens)
+    session.usage = usage
+    session.redline_spend = self  # read by Worker.over_budget
     self.brief: dict[str, Any] | None = None
     self.gates = 0
     self.self_checked = False
@@ -509,6 +531,12 @@ class Redline:
     note = self.audit_note()
     if note:
       return note
+    if BUDGET_USD > 0 and not self.budget_warned and self.spent >= BUDGET_WARN * BUDGET_USD:
+      self.budget_warned = True
+      self.stats["budget_warn"] = turns
+      return (f"[harness: {int(100 * self.spent / BUDGET_USD)}% of this task's compute budget is spent. Write or"
+              " finish every deliverable now with the results you have, check the files once, then give your final"
+              " answer. Start no new analyses.]")
     if turns < WATCH_FROM or turns % WATCH_EVERY or not self.brief:
       return None
     problems = [p for p in await self.gate() if p.get("status") in ("MISSING", "EMPTY folder", "BROKEN: empty file")
@@ -593,6 +621,8 @@ class Redline:
     minutes = REVIEW_MAX_MIN if left is None else min(REVIEW_MAX_MIN, left / 60 * 0.35)
     if minutes < 5 or (left is not None and left / 60 < REVIEW_MIN_LEFT_MIN):
       return None
+    if BUDGET_USD > 0 and self.spent >= BUDGET_WARN * BUDGET_USD:
+      return None
     rev = await self.reader(REVIEW_SYSTEM, minutes, checklist=checklist_text(self.brief))
     rev.final_ask = "Stop checking now and answer with ONLY the JSON object of the defects you have found."
     audit = ""
@@ -630,7 +660,7 @@ class Redline:
     worker.messages = [
         {"role": "system", "content": base.SYSTEM.format(
             workdir=self.session.workdir, mcp=mcp,
-            minutes=minutes if minutes is not None else "unlimited") + PRACTICE},
+            minutes=minutes if minutes is not None else "unlimited") + (PRACTICE if NOTES else "")},
         {"role": "user", "content": self.session.instruction + "\n" + checklist_text(self.brief)},
     ]
     final = await worker.loop(self.on_stop, until=self.deadline, on_turn=self.on_turn)
@@ -655,6 +685,7 @@ class Redline:
           " answer (it replaces your previous one, so make it complete).")})
       final = await worker.loop(self.on_stop, until=self.deadline)
     self.stats["thought_out"] = worker.thought_out
+    self.stats["usd"] = round(self.spent, 3)
     if not (final or "").strip():
       final = await worker.finish("Your work time is over.")
     await self.log("stats", self.stats)
