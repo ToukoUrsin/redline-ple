@@ -1,0 +1,134 @@
+[
+ {
+  "name": "Cravenwood High School Array",
+  "checklist": "Checklist_Cravenwood_High.pdf",
+  "make": "Solmery Power",
+  "model": "SM-215K-3P",
+  "units": null,
+  "nameplate": 860,
+  "in_scope": true,
+  "cur": {
+   "row": 6,
+   "kw": 215,
+   "basis": "UL 1741-SB",
+   "eff": "11/18/2024",
+   "notes": "Carried from CEL-2024-Q4 (Q4 addendum listing)."
+  },
+  "old": {
+   "row": 6,
+   "kw": 215,
+   "basis": "UL 1741-SB",
+   "eff": "11/18/2024",
+   "notes": "Q4 addendum listing; certification finalized post-publication."
+  },
+  "carried": true,
+  "unit_sum": null
+ },
+ {
+  "name": "Darnwick Elementary School Array",
+  "checklist": "Checklist_Darnwick_Elementary.pdf",
+  "make": "Arvexa",
+  "model": "PV-750",
+  "units": null,
+  "nameplate": 640,
+  "in_scope": true,
+  "cur": null,
+  "old": null,
+  "carried": false,
+  "unit_sum": null
+ },
+ {
+  "name": "Holcott Public Library Array",
+  "checklist": "Checklist_Holcott_Library.pdf",
+  "make": "Selvix",
+  "model": "SV-720",
+  "units": null,
+  "nameplate": 510,
+  "in_scope": true,
+  "cur": null,
+  "old": {
+   "row": 29,
+   "kw": 720,
+   "basis": "UL 1741-SB",
+   "eff": "10/31/2024",
+   "notes": "Initial listing this edition; central inverter, \u2265500 kW class."
+  },
+  "carried": false,
+  "unit_sum": null
+ },
+ {
+  "name": "Lockmere Middle School Array",
+  "checklist": "Checklist_Lockmere_Middle.pdf",
+  "make": "Torvane Electric",
+  "model": "TE-180K",
+  "units": 4,
+  "nameplate": 720,
+  "in_scope": true,
+  "cur": {
+   "row": 14,
+   "kw": 180,
+   "basis": "UL 1741-SB",
+   "eff": "12/09/2024",
+   "notes": "Carried from CEL-2024-Q4 (Q4 addendum listing)."
+  },
+  "old": {
+   "row": 12,
+   "kw": 180,
+   "basis": "UL 1741-SB",
+   "eff": "12/09/2024",
+   "notes": "Q4 addendum listing."
+  },
+  "carried": true,
+  "unit_sum": 720
+ },
+ {
+  "name": "Marden Falls WRF Array",
+  "checklist": "Checklist_Marden_Falls_WRF.pdf",
+  "make": "Solmery Power",
+  "model": "SM-245K-3P",
+  "units": 4,
+  "nameplate": 980,
+  "in_scope": true,
+  "cur": {
+   "row": 7,
+   "kw": 245,
+   "basis": "UL 1741-SB",
+   "eff": "01/27/2025",
+   "notes": "Carried from CEL-2024-Q4 (Q4 addendum listing)."
+  },
+  "old": {
+   "row": 7,
+   "kw": 245,
+   "basis": "UL 1741-SB",
+   "eff": "01/27/2025",
+   "notes": "Q4 addendum listing; certification finalized during edition period."
+  },
+  "carried": true,
+  "unit_sum": 980
+ },
+ {
+  "name": "Tresbay Community Center Array",
+  "checklist": "Checklist_Tresbay_Community_Center.pdf",
+  "make": "Vexlar Energy",
+  "model": "VX-140C",
+  "units": 4,
+  "nameplate": 560,
+  "in_scope": false,
+  "cur": {
+   "row": 18,
+   "kw": 140,
+   "basis": "UL 1741-SB",
+   "eff": "09/16/2024",
+   "notes": "Carried from prior edition."
+  },
+  "old": {
+   "row": 15,
+   "kw": 140,
+   "basis": "UL 1741-SB",
+   "eff": "09/16/2024",
+   "notes": "\u2014"
+  },
+  "carried": true,
+  "unit_sum": 560
+ }
+]

@@ -1,0 +1,1 @@
+Let me save key extracted texts into /work for reference, and view them compactly.
