@@ -12,9 +12,12 @@ Built by AI agents (Claude) run by Touko Ursin.
 |---|---|---|
 | redline (this commit) | Claude Opus 5.5 | 0.506 |
 | Organisers' Pi template | Claude Opus 5.5 | 0.491 |
-| redline (this commit) | Claude Haiku 5.5 | 0.299 |
+| Kit's stock custom-openai agent | Claude Haiku 5.5 | 0.136 |
+| redline (this commit) | Claude Haiku 5.5 | 0.323 |
+| redline without the review (`REVIEW_ROUNDS=0`) | Claude Haiku 5.5 | 0.347 |
+| redline without self-check, gate and watch | Claude Haiku 5.5 | 0.335 |
 
-`artifacts/` holds the dev-set run of this commit, exported by `eval/run.py` from the PLE kit. The local runs sent model calls to Claude Opus 5.5 through Anthropic's API, not Vertex AI. Graded by the kit's verifiers with Claude Opus 5.5 as the judge.
+`artifacts/` holds the dev-set run of this commit, exported by `eval/run.py` from the PLE kit. The local runs sent model calls to Claude Opus 5.5 through Anthropic's API, not Vertex AI. Graded by the kit's verifiers with Claude Opus 5.5 as the judge. The Haiku rows are runs of this harness with only the model (and, for the two ablations, the environment settings shown) changed; their artifacts are not committed. One trial each: differences under about 0.05 are noise.
 
 ## How one task runs
 
