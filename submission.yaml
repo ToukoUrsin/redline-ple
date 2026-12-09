@@ -5,6 +5,6 @@ install: >-
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
-  REASONING_EFFORT: "high"
+  REASONING_EFFORT: "medium"
   COMPACT_AT_TOKENS: "150000"
   REVIEW_ROUNDS: "1"
