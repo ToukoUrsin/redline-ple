@@ -1,35 +1,52 @@
-I've fixed the remaining reviewer defects and rebuilt and re-checked the model. On my own checker it has 0 hard clashes, 0 schema issues with `express_rules=True`, and gives the same file on two runs. All three services form one connected network from the entry, serve every row, and the chilled water reaches all 22 CRAHs. The checker and validation were run locally; the real grader has not been run.
+I've built the hall model and routed all three services. My own checker finds no clashes, each service is one connected network from its entry, and the model passes IFC validation with `express_rules=True`. The script runs headless in about 0.9 s and gives byte-identical output on repeat runs. The pass/fail results are from my checker (`tools/check_model.py`), not the grader, so the final score isn't known.
 
 **Files**
-- `/app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py`: the script. It uses only ifcopenshell 0.8.4 and numpy, writes IFC4 to `sys.argv[1]` (default `output/model.ifc`), runs in about 1.1 s and never reads the drawings.
-- `/app/files/dc_model__hall_seed000_d000__mep_routing/output/model.ifc`: the model (311 elements, 24 route segments).
-- `/app/files/dc_model__hall_seed000_d000__mep_routing/output/reconciliation.json`: 24 drawing-note entries, 3 gaps and the self-check figures.
+- `/app/files/dc_model__hall_seed000_d000__mep_routing/output/solution.py`: the build script. It uses ifcopenshell 0.8.4 and numpy only, with everything read off the drawings written in as fixed values. It writes the IFC4 file to `sys.argv[1]` (default `output/model.ifc`).
+- `/app/files/dc_model__hall_seed000_d000__mep_routing/output/model.ifc`: the model, regenerated after the latest changes.
+- `/app/files/dc_model__hall_seed000_d000__mep_routing/output/reconciliation.json`: 45 drawing notes, each with the sheet it came from and how it was applied, plus the lengths, elevations, check results and open RFIs. A small script in `tools/` regenerates it.
 
-**Background model:** 128 racks (A 22, B 23, C 18, D 23, E 22, F 20), 6 columns 600 × 600 running from finished floor (+0) to the soffit (+3600), 22 CRAHs (18 in-row and 4 perimeter), 6 PDUs, the access floor, 4 containment roofs at +2000 and 79 sprinkler heads (63 ceiling, 16 in-aisle).
+**What's in the model**
+- 128 racks (`IfcFurniture`/USERDEFINED/"Rack"), rotated about their footprint centres: rows A, C and E face south (180°), rows B, D and F face north (0°).
+- 6 columns, 530 mm square, running from −900 to +3600 (full clear height).
+- 18 in-row coolers and 4 perimeter CRAHs, 6 PDUs, the access floor (35 mm panels at −35 to 0), the slab and deck.
+- Two cold-aisle containments (roof at 2000–2050, plus end panels) and 79 sprinkler heads: 63 on the main grid and 16 beneath the containment roofs.
 
-**Routes:** all three start at the west-wall entry at (0, 9900) and branch from a spine at x 1800.
+**Services** (sizes from the A-602 pathway section schedule, which takes precedence if a section drawing differs)
 
-| Service | Elevation (relative to finished floor +0) | Length | Clearance check |
+| Service | Size | Position (mm relative to finished floor) | Length |
 |---|---|---|---|
-| Cable tray 683 × 127 | overhead, bottom +2700, top +2827 | 55.7 m | Headroom 2600 with 100 mm to spare; keep-clear limit 3574.6 − 460 = 3114.6, which leaves 287.6 mm |
-| Busway 128 × 147 | under floor, top −60 | 55.7 m | Limit is 20 below the 35 mm panel = −55; 5 mm to spare. 41 supports, largest gap 1480 (drawing maximum 1500) |
-| Chilled water DN100 + 25.4 insulation | under floor, centre −420 (insulated −337.45 to −502.55) | 69.4 m | 97.45 mm above the slab at −600; nothing in the 1800 mm space above any PDU; farthest CRAH centre is 2377 mm from the pipe (limit 2500) |
+| Cable tray (overhead) | 683 × 127 | 2636.5 to 2763.5 | 63.05 m |
+| Busway (under floor) | 128 × 147 | −273.5 to −126.5 | 63.05 m |
+| Chilled water (under floor) | 114.3 OD + 25.4 insulation (165.1 overall; the insulation is included in the clash solid) | centre −600; outer surface −682.55 to −517.45 | 89.55 m |
 
-Tray and busway are 2760 mm apart vertically (minimum 300).
+All three start at the west wall at (0, 9900). Branches run along the hot-aisle centres at y 4500, 9900 and 15300. The chilled water also has a header along y 2000 that runs from x 600 to x 24600.
 
-**Defects fixed and the red markups resolved**
-1. **A-301, deflector line:** the red markup reads "sprinkler deflector plane, 25.4 below soffit – 460 keep clear below". It matches the black datum table on A-602, so there is no conflict and nothing changed.
-2. **A-301, access-floor detail:** the red markup reads "20 clear under panel", which repeats black A-301 note 3 (TIA-942-B 6.2). The busway top at −60 already meets it.
-3. **A-301, in-aisle head callout:** the red markup reads "IN-AISLE HEAD +1890". All 16 in-aisle heads are now at +1890, replacing my earlier assumed +1974.6. This agrees with F-101 note 8 (the head hangs from the containment roof). Their 460 mm keep-clear zone is inside the contained cold aisles, where no service runs.
-4. **F-101, column keep-out detail:** the red markup reads "column keep-out – head relocated clear", dimensioned 1500 (a 1500 × 1500 square centred on each column). My two earlier relocated heads were inside it. Per F-101 note 3 (move to the nearest clear tile), they are now at (15900, 16500) and (25500, 15900). A check built into the script confirms all 63 ceiling heads are outside all six keep-outs. The clash and standoff re-check is clean.
-5. **Stale constant:** the unused, wrong `CRAH_TAP_Y` is deleted.
-6. **Separation figure:** recalculated as 2700 − (−60) = 2760 mm and corrected in the JSON (it previously said 2767).
+**Requirement checks**
+- **Rows served:** every row is covered along 88–94 % of its length (100 % for chilled water on row A), at 1500 mm across the row. The limits are 80 % and 2500 mm.
+- **CRAHs reached:** chilled water comes within 1555 mm of CRAH-1 to CRAH-3 (centre to pipe). The worst case is CRAH-4 at 1989 mm (√(1240² + 1555²)); the limit is 2500 mm.
+- **Headroom:** the tray bottom is at 2636.5, which is 36.5 mm above the 2600 minimum.
+- **Sprinklers:** the tray top is 582.5 mm below the deflector plane (3346). That is more than the 460 mm keep-clear and the 450 mm obstruction zone. Every run is no wider than 1200 mm, so no extra heads are needed beneath services.
+- **Tray–busway separation:** 2763 mm vertically (at least 300 mm needed).
+- **PDU dedicated space:** no chilled water is in the 1800 mm above any PDU, because it all runs under the floor.
 
-The red marks on A-602 and E-101 are symbols with no numbers and change nothing. No further RFIs are needed for the markups: each one agrees with the black notes on the same or a related sheet, so they are applied as drawn.
+**Diagnostic data:** each route segment carries `Pset_DCM_Service`, which gives its elevation, top, bottom, band, location, the rows it serves and its clearance to the deflector. So clearances, separation, and lengths under the floor versus overhead can all be measured from the model.
 
-**Gaps that the drawings cannot settle**
-- **Revision letters and dates:** these title-block cells are unreadable on all seven sheets, so the revision history cannot be traced from these files.
-- **Perimeter CRAH capacity (A-601):** the cell is unreadable. The geometry doesn't use it, but any check of the DN100 chilled-water main against CRAH-01 to -04 cannot be done from these files; the mechanical engineer who issued M-101 would need to confirm the capacity.
-- **Containment aisle width (A-602):** the cell is unreadable. I took the containment from the plan (the 1200 mm gap between facing rows), which doesn't affect the routing.
+**Decisions**
+- **In-row coolers** are placed at their drawn M-101 centres, 600 mm wide. Where a drawn unit overlaps a rack, I moved it the minimum distance needed to clear. Each unit's property set records the drawn centre, the model centre, the shift and a plan-conflict flag.
+  - Unit 2 in rows B and D (+175 mm) and row E (+366 mm) are genuine plan conflicts and are raised as RFI-4.
+  - The other shifts, 51 mm or less, are just drawing inaccuracy settled by the floor-tile grid; no ruling is needed.
+- **Rack positions:** A-601 lists AF as the last tile, while the plan shows rows ending at AG/AH. The plan governs positions and the schedule governs sizes. The per-row counts agree on both sheets (128 in total), so this is settled.
+- **Supports and hangers are not modelled** (they were optional). Overhead hanger rods would pass through the zones that must stay clear below the sprinklers. The 1500 mm maximum spacing from A-602 is recorded in the script and the log for the installer.
+- **Drawing authority:** M-101 governs chilled water and cooler positions, A-101 the racks, A-601 equipment sizes, A-602 service sizes, and A-602/A-301 the levels (these two agree).
 
-**Diagnostics:** every segment records its service, size, length, centreline/bottom/top elevations, zone and end coordinates. Each sprinkler head records its deflector and keep-clear levels. The perimeter-CRAH pipe drops are tagged "Drop", and the busway supports are tagged "Busway Support".
+**Open RFIs.** The items that depend on these should be held until they are answered:
+1. Revision letters are illegible on all seven title blocks, so I can't confirm the current revision of any sheet (Architect).
+2. The sprinkler deflector figure on A-301 reads as 254 below the soffit with one uncertain digit. I used 3346, which is the safer reading (Architect).
+3. No sheet shows a telecom tray entry. The tray starting point at (0, 9900) overhead is my placement only, so the tray's entry and length can't be confirmed from the drawings (Electrical/Telecom designer).
+4. The cooler position conflicts listed above (Mechanical designer).
+5. The deflector height of the heads under the containment roofs isn't dimensioned anywhere. I placed them 100 mm below the roof as a placeholder (Fire protection designer).
+6. The service zone column in the A-602 pathway schedule is illegible (Architect).
+
+(These are numbered RFI-1 to 4, 6 and 7 in `reconciliation.json`.)
+
+My checker and the reconciliation script are in `/app/files/dc_model__hall_seed000_d000__mep_routing/tools/` and aren't part of the deliverables.

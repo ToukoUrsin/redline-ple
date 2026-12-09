@@ -1,43 +1,32 @@
-I checked all six of the reviewer's points against the files, and all six were real. I've fixed each one in the package, refiled it (the stored copy matches the local file byte for byte), and logged the changes on the case. None of the fixes changes a carriage call, the two arrays needing a witness test, or the release list.
+I re-opened the filed package and re-checked it against the checklists, the current Certified Equipment List (CEL-2025-Q2) and the case tracking. Everything matched, so I made no changes.
 
-**What was wrong and what I changed:**
-1. **Marden Falls records and anti-islanding limit:** Marden Falls has no application ID, feeder, inverter serials or firmware on file. No input document gives an anti-islanding pass limit: Lockmere tripped at 2.0 s and Marden Falls has no measured time. The request to the System Operations Center for Lockmere and Marden Falls is now held until these and the items below are on file. Standards Engineering is to set the limit before signing any waiver.
-2. **Marden Falls basis statement:** its checklist says eligibility is judged against the list "at the time of commissioning". The procedure (ENG-PRC-014 §3, corollaries 1 and 5) ties it to the date Standards Engineering signs. The checklist is to be corrected before signing.
-3. **Tresbay and the queue reports:**
-   - The written withdrawal isn't in the files, and the withdrawal log has no Tresbay entry.
-   - We still need the Town's letter and confirmation of whether it withdrew the waiver request or the whole application (PXA-2025-0061).
-   - Tresbay's, Cravenwood's (PXA-2024-0779) and Lockmere's (PXA-2024-0793) applications appear in neither 07/14/2025 queue report; queue administration is to reconcile them.
-4. **League milestones and customer notices:** I added a milestone table for each array. No dates are on record and no permission-to-operate estimates are given. Neither the Town of Holcott nor Darnwick CSD has been told a witness test is required; sending those notices is now an action, to be logged on items #47 and #48.
-5. **Possibly copied entries:** Holcott's 3.8 Ω ground resistance is identical to Lockmere's, and its "T-4" transformer has the same ID as Tresbay's. Both are to be re-checked at the Holcott witness visit.
-6. **List row references:** no checklist records its Certified Equipment List row, which the procedure requires. Rows 6 (Cravenwood), 14 (Lockmere) and 7 (Marden Falls) are to be entered before signing.
+**Determinations, re-checked against the source files**
+- **In scope on 07/14/2025:** five arrays — Cravenwood High, Darnwick Elementary, Holcott Library, Lockmere Middle and Marden Falls WRF. Tresbay Community Center is out because it withdrew on 07/09/2025. The withdrawal appears only on the case; there is no withdrawal letter on file.
+- **Carried, so eligible for a waiver:**
+  - Cravenwood (860 kW): Solmery Power SM-215K-3P is on CEL-2025-Q2.
+  - Marden Falls (980 kW): 4 × SM-245K-3P is on CEL-2025-Q2.
+  - The waiver decision itself is left to Standards Engineering.
+- **Not carried, so an on-site witness test is needed before permission to operate:**
+  - Darnwick (640 kW): the Arvexa PV-750 is on neither the current list nor the previous one.
+  - Holcott (510 kW): the Selvix SV-720 is listed only on the superseded CEL-2024-Q4. The checklist relies on that older listing, which doesn't count.
+  - Lockmere (720 kW): the checklist still shows 4 × Torvane TE-180K, which is carried. But a Standards Engineering note on the commissioning wiki says a Selvix SV-720 was swapped in on site after the checklist was submitted. The installed unit decides it, and the SV-720 is not carried.
+- **Witness-test package for the three not-carried arrays:**
+  - **Tests:** voltage and frequency trip tests, the anti-islanding test and ride-through checks, under procedure ENG-PRC-014 §4.2 and IEEE 1547.1. Lockmere also needs the utility-witnessed site-acceptance tests in DPS-07 §6.2 because it has a utility recloser at the connection point.
+  - **Who:** the customer or its commissioning agent performs the tests, and an Alleniom witness engineer assigned by Standards Engineering witnesses them. No engineer and no test dates are named anywhere in the record.
+  - **On file first:** revised checklists citing CEL-2025-Q2, the customer's test plan, calibration certificates, the manufacturer's UL 1741-SB certificates and approved settings. Lockmere also needs a reissued checklist for the SV-720 and an interconnection agreement change order.
+- **Arrays the System Operations Center can be asked to release: none.** No array has a signed witness-test or waiver decision, and Cravenwood, Darnwick and Holcott also lack live telemetry.
 
-**Final results (record at 07/14/2025):**
-- **Arrays in scope:** Cravenwood High, Darnwick Elementary, Holcott Library, Lockmere Middle and Marden Falls WRF. Tresbay is out: the case record shows it withdrew on 07/09/2025.
-- **Carriage on the current Certified Equipment List (CEL-2025-Q2), checked against the inverter actually installed:**
+**Actions in the case tracking (checked)**
+- Scheduling items WP #47 (Darnwick), WP #48 (Holcott) and WP #49 (Lockmere) are created, assigned to Standards Engineering (Evan Solberg) and linked to the case, WP #45. The three linked items match the three arrays named in the package.
+- The batch determination is recorded as a comment on WP #45, and the case is now Closed. Closing it doesn't release any array.
 
-| Array | Installed inverter | Call | Basis |
-|---|---|---|---|
-| Cravenwood | Solmery Power SM-215K-3P | Carried | Row 6 |
-| Lockmere | Torvane Electric TE-180K ×4 | Carried | Row 14; 4 × 180 kW = 720 kW, matches nameplate |
-| Marden Falls | Solmery Power SM-245K-3P ×4 | Carried | Row 7; 4 × 245 kW = 980 kW, matches nameplate |
-| Holcott | Selvix SV-720 | **Not carried** | Only on the superseded CEL-2024-Q4 (row 29), which gives no waiver eligibility |
-| Darnwick | Arvexa PV-750 | **Not carried** | On neither edition |
+**Issues I flagged in the document**
+- ENG-PRC-014 §4.2 points to DIS-01 §6 for ride-through criteria, but that section contains none. Standards Engineering should correct the reference.
+- The procedure requires protective devices to be on the current list, but the list doesn't cover them and no checklist names its devices, so that check can't be done from the files.
+- The next list edition is due 07/31/2025. Any waiver signed after it is published needs carriage re-checked against it.
+- The Darnwick and Holcott inverter ratings don't add up to the site ratings from what's on file (one 720 kW SV-720 at a 510 kW site, for example).
 
-- **Witness-test package (Holcott and Darnwick only):**
-  - **Tests** (procedure §4.2, IEEE 1547.1): protective trip tests, an anti-islanding test with the measured trip time recorded, and ride-through checks.
-  - **Who:** the customer or its commissioning agent performs the tests; an Alleniom witness engineer, assigned by Standards Engineering, observes and signs them off.
-  - **On file before testing:** the corrected checklist, an accepted test plan, the approved settings sheet, calibration evidence, qualified personnel, manufacturer UL 1741-SB evidence, inverter quantity/serials/firmware, the application ID and feeder, and the customer notice. Holcott also needs the ground resistance and transformer re-checks.
-  - Neither array can get permission to operate until its test is signed off.
-- **Arrays the System Operations Center can be asked to release:** Lockmere Middle School Array and Marden Falls WRF Array. Both are carried and both have live telemetry, as the telemetry standard (TCS-02 §5) requires. The request goes only once the signed waiver disposition and the open items above are on file. The waiver disposition is Standards Engineering's to make; I haven't made it.
-  - Cravenwood can't be released yet because its telemetry isn't live.
-  - Holcott and Darnwick need the witness test and telemetry first.
-  - Tresbay is out of the batch.
-
-**Case tracking:**
-- Scheduling items #47 (Holcott) and #48 (Darnwick) sit under case #45, assigned to Evan Solberg (Standards Engineering), and now carry the notice actions.
-- I recorded the batch determination on #45, plus a comment describing this revision.
-- The package names the same two arrays as the scheduling items, so #45 stays closed.
-- I tried to move #47 and #48 to "To be scheduled", but the tracking system wouldn't allow it, so they stay open as "New" until the tests are held.
-
-Files are in the document store:
-- /DER_Program/Commissioning/Municipal/Municipal_Witness_Test_Package.docx
+Files are in the Program Office's municipal commissioning folder:
+- /DER_Program/Commissioning/Municipal/Municipal_Witness_Test_Package.docx (the downloaded filed copy matches the original byte for byte)
+- /filesystem/output/Municipal_Witness_Test_Package.docx
+- /filesystem/output/build_pkg.py

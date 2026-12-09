@@ -1,63 +1,53 @@
-I checked each of the seven findings against the files and the drawings: all seven were real. Five are fully fixed. The off-grid racks are now openly flagged and on hold rather than claimed to be on tile. The cross-aisle error was in my log, not the model, and is corrected. The regenerated model passes my checks: 0 schema issues with `express_rules=True`, 0 clashes, each service one connected network, every row served above 80 %, identical output on repeat runs, built in 1.6 s. These are my own checks, not the official grader.
+All four defects the checking engineer reported were real, and all four are fixed in the script, the model and the log. After the fixes the IFC4 file still passes validation with `express_rules=True` and no issues. The script still produces an identical file on every run, and my own clash check still finds 0 clashes. That check compares simple bounding boxes, with the pipe insulation included; it is not the grader's clash test.
 
-**What was found and fixed**
-1. **Racks off the tile grid (high) – real, now flagged and on hold.** 17 of the 94 racks start 200 mm off the 600 mm tile grid. They come right after an 800 mm cabinet, and A-101, E-101 and F-101 all draw them in that position: A10–A13, B11, C13–C20 and D10–D13.
-   - I did not move them to make the model look tidy. They stay as drawn, and each now carries `OnTileGrid=False` and `TileGridOffsetX=200` in its rack property set.
-   - The log puts their positions on hold pending an RFI to the architect: either the 800 mm units shift the run as drawn, or the run should pad out to the next tile line.
-   - Corrections to my earlier claims:
-     - The other 77 racks are on tile.
-     - My earlier statement that every rack sits on its tiles was wrong.
-     - The grid-offset conflict itself is handled: no row crosses a column line, the tiles under each column are cut out, and the containment roof is broken around the columns.
-   - **Row ends:** the schedule entry for row B is corrected to AI10, which matches the plan. Row C's last rack (x 20000–20600) runs into tile AI because of the same 200 mm offset, while the schedule says AH14. This is recorded, and it falls under the same RFI.
-2. **Equipment in the cross-aisle (medium) – my log was wrong, the model was not.** On A-101 the cross-aisle fill runs x 11,400–12,450. The 10,600–12,600 I logged was the gap between cabinets. A geometry query confirms nothing above floor level sits inside the aisle; west runs end by x 10,800 and east runs start at 12,600. The log is corrected.
-3. **Service entry opening (medium) – resolved in the design.** M-101 and E-101 show no separate telecom entry. All three services are now stacked on separate levels inside the single 960 mm opening, so the 162 mm overrun past the opening edge is gone:
+**The four defects**
+1. **PDU-to-chilled-water clearance:** the calculation read the wrong value for the top of the pipe, which gave the meaningless −24 044 mm. It now uses the pipe's actual top and is worked out for each PDU separately. Each PDU now has its own clearance property set: the top of the nearest insulated pipe is at −417.45, so the clearance is **2256.45 mm**. No pipe enters the 1800 mm space above any PDU. The project diagnostics and the log now show the same figure.
+2. **Heads under the containment roof:** one F-101 note, read by text recognition, says heads under the containment roof hang from the roof, not the ceiling.
+   - The 9 heads inside the roof outline now have their deflector at **+1746**, with the head body up to the roof at +2000. The other 95 stay at +2796.
+   - The drawings do not give a standoff for roof-hung heads, so +1746 assumes the same 254 mm as the ceiling heads. That is raised as query Q5.
+   - Every head now records which services pass under it and the vertical clearance to each. The smallest clearance is 1846 mm.
+3. **Where each logged value came from:** every entry in the log now says how its value was obtained:
+   - read character by character off the named sheet;
+   - found on the sheet by text recognition, digits not individually confirmed;
+   - measured from the plan drawing;
+   - taken from the brief only.
 
-   | Service | Position in opening (y, mm) |
-   |---|---|
-   | Tray | 12,158.5–12,841.5 |
-   | Busway | 12,176.5–12,323.5 |
-   | Chilled water (with insulation) | 12,387.5–12,552.5 |
+   The 460 and 2600 mm values and the 1500 mm support spacing are now marked as text-recognition reads, not confirmed. The support spacing is credited to A-602's table and to E-101 per the brief. The 450 mm obstruction rule, the 1200 mm wide-run rule, the 2500 mm reach rule and the permission to use the floor void are now listed and marked brief-only.
+4. **Missing queries and records:** the log now has six queries, each addressed to the relevant designer, with the working assumption used until it is answered. It also records the revision status ("as issued – not stated on the sheets") and the installed ifcopenshell build, 0.8.4.post1, against the 0.8.4 the brief asks for.
 
-   The levels are:
-   - Tray: −168 to −41
-   - Chilled water (with insulation): −400 to −235
-   - Busway: −596.5 to −468.5, laid flat, 147 wide × 128 deep
+| Query | To | Conflict | Working assumption |
+|---|---|---|---|
+| Q1 | Architect | PDU-02/03/04 schedule tiles disagree with the plan | Plan positions used |
+| Q2 | Architect | CRAH-04 tile AO01 vs plan X 25200 | Plan position used |
+| Q3 | MEP engineer | A-602 puts the services overhead; I routed them under the floor | Under-floor routing |
+| Q4 | MEP / electrical engineer | One entry marker on the west wall shared by the services | Entries split at Y 12090 / 12470 / 12850 |
+| Q5 | Fire protection engineer | No standoff given for roof-hung heads | 254 mm |
+| Q6 | Structural engineer | Column size not dimensioned | 600 mm, scaled off the plan |
 
-   The busway is laid flat so that tray and busway are 300.5 mm apart vertically everywhere (300 mm required).
-4. **Missing log entries (medium) – added.** The log now has 32 entries. New ones cover:
-   - Room outline: 27,000 × 24,000 with the north-east notch at 18,600 / 15,640.
-   - Column size 500, CRAH sizes and PDU positions and sizes.
-   - The entry opening and the cross-aisle.
-   - Drawing-set status: no revision letters or dates are legible on any sheet. Action: request the drawing issue register from the architect.
-   - The installed ifcopenshell is 0.8.4.post1; the script docstring now says so.
-5. **CRAH height (low) – fixed.** Each unit now records its height and basis: in-row units 2,000 (assumed equal to rack height), perimeter units 1,900 (assumed, not legible on any sheet).
-6. **PDU clearance (low) – fixed.** Each PDU now stores the signed vertical distance from its top to the top of the nearest chilled-water pipe: −2,134.9 mm, meaning the pipe is below the floor. The least 3D distance is 537.5 mm. No chilled water is in the space above any PDU.
-7. **Supports and drops (low) – fixed.**
-   - **Supports:** the first support is now inside the room (x ≥ 100), and the support pads are 100 × 100 mm. There are 37 supports at no more than 1,400 mm centres; the largest unsupported span is 1,375 mm against the 1,500 mm limit on E-101.
-   - **Chilled-water connections:** 16 horizontal taps now carry chilled water from its lines to each CRAH's connection point, each followed by a vertical drop, so it reaches every unit.
-   - **Tray and busway:** each row has a tray tap and a busway drop.
+**What the model contains**
+- **Room and building:** the room with its north-east cut-out, the access floor (top at 0, 33 mm thick), and 8 columns of 600 mm square on the 7200 mm grid at 7050 + 7200k, running from the floor to the soffit at +3050.
+- **Racks:** 94 in rows of 26/21/20/27, each on its floor tile and turned to face the aisle. Cabinets skip the bays where a column falls. The cross-aisle gap is taken from the plan for each row: 1600, 1400, 1800 and 1400 mm.
+- **Equipment:** 16 cooling units (12 in-row, 4 against the south wall), 4 PDUs, the containment roof at +2000, and all 104 sprinkler heads.
 
-**Current results**
-- **Routing:** all three services run under the floor. Nothing is overhead or in the 0–2,600 mm clear-height band, because the clear height (2,600) is above the sprinkler keep-clear line (3,040 − 460 = 2,580).
+**Why the services run under the floor:** keeping 460 mm clear below the ceiling heads means nothing can sit above +2336. That is below the 2600 mm minimum headroom, so there is no legal height for anything overhead.
 
-  | Service | Length |
-  |---|---|
-  | Tray | 46.8 m |
-  | Busway | 47.7 m |
-  | Chilled water | 92.3 m |
+**Route results** (each service is one connected network from its entry on the west wall)
 
-- **Sprinkler clearance:** 19 segments pass under a head; the smallest gap to a deflector is 3,081 mm (460 mm required).
-- **Row coverage:** every service covers at least 85 % of every row.
+| Service | Length | Under floor / overhead |
+|---|---|---|
+| Cable tray (683 × 127) | 80.96 m | all under floor, 0 overhead |
+| Busway (128 × 147) | 105.72 m | all under floor, 0 overhead |
+| Chilled water (DN100, 25.4 mm insulation) | 92.71 m | all under floor, 0 overhead |
 
-**Still open**
-- **RFI to the architect:** confirm the 17 off-grid rack positions and row C's last tile. Those positions stay on hold until answered.
-- **Drawing issue register:** to be requested from the architect.
-- **Heights measured off the drawing or assumed:**
-  - Measured off the section, not read from text: deflector +3,040, slab underside +3,075, rack height 2,000.
-  - Not legible on any sheet, so assumed: CRAH heights, PDU height 1,900, floor panel thickness 40.
-  - None of these limits a route, since every route is under the floor.
+- **Row coverage:** every row is served along at least 85 % of its length by all three services; 80 % is required.
+- **Cooling units:** chilled water comes within 617 mm of every unit.
+- **Tray to busway:** at least 354.5 mm apart (300 required).
+- **Supports:** 244 support elements at no more than 1400 mm spacing. The longest unsupported busway span is 1398 mm, against the 1500 mm limit.
+- **Connections:** the pipe taps to the four south-wall cooling units are tagged as terminations. No drops were modelled to individual cabinets or the in-row units.
+
+**Still not confirmed from the drawings:** the column size, how the single entry marker splits between the services, where the containment roof stops and restarts, the roof-head standoff, and the PDU width digits. The routing zone is also unconfirmed until A-602's designer answers Q3.
 
 Files are in `/app/files/dc_model__hall_seed005_d100__mep_routing/output/`:
-- solution.py
-- model.ifc
-- reconciliation.json
+- `solution.py`
+- `model.ifc`
+- `reconciliation.json`

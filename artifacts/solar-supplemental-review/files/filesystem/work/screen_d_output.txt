@@ -1,0 +1,8 @@
+intervals in export 35040 expected 35040 missing 0
+daytime intervals evaluated 8760
+daytime min (datetime.datetime(2025, 2, 12, 11, 30), 2400) next [(datetime.datetime(2025, 1, 25, 10, 0), 2418), (datetime.datetime(2025, 1, 26, 10, 0), 2433), (datetime.datetime(2025, 1, 4, 10, 0), 2514)]
+abs min all hours (datetime.datetime(2025, 3, 23, 3, 45), 1100)
+DST-shifted window min (datetime.datetime(2025, 2, 12, 11, 30), 2400) 8760
+2025-02-12 11:30:00 [3315, 3575, 2400, 3689, 3782]
+2025-03-23 03:45:00 [3800, 3882, 1100, 3568, 3590]
+margin kW 600 ratio 0.75

@@ -1,32 +1,26 @@
-I checked all three defects against SRP-3 and DPS-07. All three were real, and I've fixed them in the memo. Its corrected outcome: the 06/25/2025 "failed" result does not stand, Bramwick passes the minimum-load screen, and the application is **advanced to a study agreement** on a different basis from the earlier memo.
+All three defects the checking engineer reported were real, and I've fixed them in the memo. **Screen D still passes, but the overall disposition is now open rather than "advance without study agreement".** I regenerated the file, reopened it, and confirmed it renders as 9 pages.
 
-**1. Disposition (medium) — fixed.** My earlier memo said "advance without study agreement on Screen D" but then held the application in supplemental review. SRP-3 §6(d) doesn't offer that, and my reading of §2 was wrong. Screens A, B, C and E have no result in the file, so they are inconclusive on the record before the reviewer. §2 then requires a study agreement. The memo now gives one disposition for the whole application:
-- **Disposition:** advance to study agreement, on the §2 basis.
-- **Scope:** the study agreement covers Screens A, B, C and E only.
-- **What is withdrawn:** the earlier memo's failed-screen basis, its flag on ALN-214, and its study scope ("the failed screen").
-- **Updated throughout:** the determinations table, section 6, the disposition line, the applicant notice, the queue-status action and the OpenProject task closure note.
+**The Screen D call: PASS.** The 1.8 MW request is at or below ALN-214's lowest daytime (10:00–16:00) load of 2,400 kW, at 02/12/2025 11:30. That leaves 600 kW to spare, and the request is 75.0% of the minimum.
+- **Basis:** the AMI export for 07/01/2024–06/30/2025, in 15-minute intervals. It has 35,040 intervals with no gaps or duplicates, and 8,760 of them fall in the daytime window. None were excluded, because the files hold no outage or switching record for ALN-214.
+- **Sensitivity:** the pass holds if the 02/12 reading is dropped (next lowest is 2,418 kW). It also holds if the timestamps are an hour off either way (2,400 or 2,148 kW).
+- **Not used:** the wiki copy of the AMI data and the hosting-capacity map's 4.9 MW figure. The procedure (SRP-3 §4) says neither can stand in for the AMI daytime minimum.
 
-**2. Signatures (low) — fixed.** I marked the memo "ISSUED FOR SIGNATURE". Both signature rows now read "pending", with a sign-by date of 07/21/2025, the 5-business-day filing deadline. Getting both signatures is now a stated precondition for filing it. I didn't add an "/s/" signature, because no one has signed.
+**The earlier countersigned memo (IS-BRAM-2025-06-25 v1) is superseded, not edited.** It failed the screen on 1.1 MW, a single overnight reading at 03/23/2025 03:45, which §4 forbids using. It also used the wrong data window and 60-minute intervals, and left out the interval count and an application number. Its Study Agreement recommendation, the failed-screen flag on ALN-214 and the instruction to send the Study Agreement package are withdrawn. The memo says v1 should be flagged and cross-referenced in the file and on its wiki page.
 
-**3. Protection standard (low) — fixed.** Section 7 now lists the DPS-07 Rev 2 requirements, which apply whatever the screen result: isolation on loss of the utility supply, the utility-owned POI recloser ("No exceptions are specified"), customer-side protection review, grounding, anti-islanding and coordination. It cites SRP-3 §1 ¶3, which says supplemental review doesn't change DPS-07.
+**What I changed:**
+1. **Disposition.** The memo now says the overall disposition is open. The procedure needs a pass or fail for every screen, and the files hold no result or data for Screens A, B, C or E. The application stays in supplemental review, and nothing beyond that is released. If all five screens pass, it advances without a study agreement. If any fails or can't be completed from existing data, it goes to a study agreement (SRP-3 §2). I made this consistent in the summary, the disposition section, the findings table and the register of determinations.
+2. **Screen B.** I removed the wording that treated the 12/2023 planning study as its basis. The hosting-capacity map only shows that date; the study itself isn't in the files, so Screen B is marked not evaluated, like A, C and E.
+3. **Signatures.** The memo now says signature is pending on its first page and in §9. It can't be filed until the reviewing engineer signs and dates it and Meera Vellanki countersigns. Priya Ranganathan is the assignee on the review task (OpenProject #46), and the engineer who signs must be named. The filing deadline is 07/21/2025.
 
-The minimum-load figures were rechecked against the calculation output and haven't changed:
-- **Data:** 15-minute readings for 07/01/2024–06/30/2025, 35,040 rows with no gaps; 8,760 of them start between 10:00 and 15:45, and none were excluded.
-- **Lowest daytime load:** 2,400 kW at 11:30 on 02/12/2025. The requested 1,800 kW is below it, so the screen passes with 600 kW to spare.
-- **Robustness:** it still passes at 2,418 kW if the one odd daytime reading is dropped, and still gives 2,400 kW with timestamps shifted an hour either way for daylight saving.
-- **Earlier memo's figure:** its 1.1 MW is an overnight reading (03:45 on 03/23/2025), which §4 forbids using.
+**What's needed before the file can close:**
+- **Application number:** there is no application number or queue entry for Bramwick anywhere in the files. Meera Vellanki needs to supply it.
+- **Distribution Planning (June Halloway):** the ALN-214 outage/switching log, confirmation of the export's time basis, and a correction to the mismatched wiki copy.
+- **Screens A, B, C and E:** the reviewing engineer needs to complete and record these.
+- **Applicant:** Bramwick should receive this corrected result, not v1. There is no record that v1's result or a Study Agreement package was ever sent; if one was, it must be retracted in writing.
 
-The earlier memo is replaced under §4 and §6(f), and needs a note on its cover pointing to this one. The gaps are unchanged:
-- The application has no PXA number anywhere.
-- The data for Screens A, B, C and E isn't in the files.
-- The applicant's own records (diagrams, inverter specifications) aren't on file.
+I did not file anything, edit v1 or its wiki page, update the review task, or contact the applicant; the memo lists those steps for Interconnection Studies.
 
-The memo assigns these to queue administration, Distribution Planning, Standards Engineering and the DER Planning Group. As before, I haven't changed any records, and nothing has gone to the applicant.
-
-I reopened the memo (now 9 pages) after the changes: none of the old "advance without study agreement" wording remains, and the numbers match the calculation output.
-
-Files are in `/filesystem`:
+Files are in /filesystem:
 - Bramwick_Commons_Screen_Memo.docx
-- scripts/screen_d_calc.py
-- scripts/screen_d_results.json
-- scripts/build_memo.py
+- work/screen_d_worksheet.py
+- work/build_memo.py

@@ -1,53 +1,33 @@
-I checked all ten findings against the drawings and specs. Nine were real and are fixed; the tenth (manual stations) is now flagged in the files rather than changed. `submission.zip` has been rebuilt and the bill now totals **$18,090.14** (was $18,275.62).
+I checked all seven findings against the source documents and fixed each one. Four were wording errors and three were missing statements; six are fixed as suggested. The cooling-unit finding turned out to rest on a wrong assumption, so I closed it on different grounds. I reopened `submission.zip` afterwards and reran my consistency checks, and they all pass. No device count, condition, quantity or price changed, so the **basket total is still $17,725.07** (buying with spare and full cartons comes to $19,827.12).
 
-I re-opened the rebuilt zip and re-ran my checks. Each type's total agrees between `takeoff.csv`, `locations.csv` and the bill. Every unit price matches its price-list band, and every purchase covers the 5% spare in whole cartons. `register.csv` has 32 rows, one per clause.
+**What I changed, finding by finding**
+1. **Manual station (F3) height:** corrected. The device and mounting schedule E-002 gives 1067 mm, not 2286 mm. Both the basis and the register now say 1067 mm to the device centre.
+2. **Price bands:** the wording was wrong, though the prices were right. The basis and register now say each line is priced on its own quantity breaks from the price list, using the required quantity. They also note the conflict with the manual's generic 1–24 / 25–99 / 100+ bands. The price list states that each line's own breaks apply, so those govern.
+3. **Ring for the quad receptacle (R2):** a real gap. The catalogue has only one-device rings and no two-gang ring. I carry the one-device ring only as the nearest catalogue item and say plainly that the R2 stud-wall assembly is not compliant. The two-gang ring and the quad receptacle itself are listed for an RFI.
+4. **Damp locations:** a real gap. The catalogue has no box listed for damp or wet use, no gasketed plate and no while-in-use hood. All three are now listed for an RFI, and the basis says the damp assemblies are incomplete until they are supplied.
+5. **Cooling-unit count:** the reviewer was right that I hadn't closed it, but wrong about the dates. A-601, A-101 and M-101 all carry the same revision 2, dated 2026-07-27, so "latest issue governs" cannot decide between them. The record settles it another way: the A-601 schedule places in-row units "PER A-101", and the brief says a keyed-note quantity comes from geometry on another sheet. So the A-101 count of 28 governs, and the question is closed. The basis no longer frames 28 as provisional, and the RFI is kept only as a courtesy.
+6. **Missing statements:** added. Receipt of addendum 02 must be acknowledged on the bid form. The manual station, both smoke-detector lines and the duct-detector installation line are priced as project allowances. NFPA 70 is not in the folder, so the manual's restatement of its clauses governs.
+7. **Product choices:** now explained.
+   - **F2:** I chose the 24 V horn-strobe as the combination audible-visible appliance (spec 28 31 76 §2.1). No document gives the notification circuit voltage, and the only visible-only strobe in the catalogue is 120 V. So the F2 choice is flagged for an RFI.
+   - **R7:** I chose the recessed steel floor box because the schedule mounts R7 in the access floor and spec 26 05 33 §2.6 calls for a recessed floor box there. The on-grade box is for slabs and does not suit.
 
-**Count changes**
-- **Addendum 02 (finding 1):** the addendum deletes "the duplex receptacles" in the clouded area. The schedule describes R1, R5 and R6 all as duplex receptacles, so I now delete everything of those types inside the cloud: 3 R1, 4 R5 and 1 R6. The junction and pull boxes inside it are not receptacles and stay. The 2 added quadraplex receptacles (R2) go at the first and second deleted positions from the south. One is on the south masonry wall and one is in the damp vestibule.
-- **Exit-door strobe at D-02:** this finding wasn't raised, but checking the door tags showed my earlier location was wrong. The door is in the two-hour partition near the north end, so its strobe moves from bay A1 to bay D1. It is still rated two-hour, so no count or price changes.
+**Results (unchanged)**
 
-**Final quantities (232 devices)**
+| Type | Qty | Type | Qty | Type | Qty |
+|---|---|---|---|---|---|
+| R1 | 52 | R7 | 8 | F2 | 4 |
+| R2 | 8 | R8 | 0 | F3 | 3 |
+| R3 | 8 | J1 | 38 | F4 | 6 |
+| R4 | 6 | P1 | 6 | F5 | 30 |
+| R5 | 32 | F1 | 12 | F6 | 0 |
+| R6 | 4 | | | D1 | 26 |
 
-| Mark | Qty | Mark | Qty |
-|---|---|---|---|
-| R1 | 47 | J1 | 38 |
-| R2 | 8 | P1 | 6 |
-| R3 | 7 | F1 | 12 |
-| R4 | 6 | F2 | 3 |
-| R5 | 28 | F3 | 3 |
-| R6 | 3 | F4 | 6 |
-| R7 | 8 | F5 | 30 |
-| R8 | 0 | D1 | 27 |
-| F6 | 0 | | |
+- **Addendum 02** (2026-08-07) governs over E-201 revision 2 (2026-07-27). It deletes 4 duplex receptacles in the clouded area and adds 2 quad receptacles. Two symbols in that area match the R5 symbol, not R1, so the addendum does not remove them.
+- **Devices required only by keyed notes:** 12 strobes (F1), 28 weather-resistant receptacles (R5) and 6 floor boxes (R7). Two more floor boxes are drawn on the enlarged plans 5–8 m from the nearest PDU, so I counted them separately.
+- **Still unpriced and open for an RFI:** the quad receptacle, the two-gang ring, the damp-location box and gasketed plate, and 36 while-in-use hoods (no line is carried for the hoods). The F2 appliance voltage also needs confirming.
+- **Eight symbols not in the legend** carry no quantity and are listed with sheet, grid bay and location.
 
-All 28 R5 now come from keyed note 2, since every drawn R5 was deleted.
-
-**Item and pricing change**
-- **Notification voltage (finding 3):** the only visible-only strobe in the catalogue is 120 V, so F2 now uses the 120 V buzzer-strobe instead of the 24 V horn-strobe. No document states the voltage, so this needs an RFI to confirm.
-
-**Problems now flagged as open items for the engineer (basis.md section 6A)**
-- **Quadraplex receptacles (finding 2):** the catalogue has no quadraplex device and no two-gang ring. The bill carries two duplex devices under a one-device ring as the nearest available items. That does not meet the spec, so the R2 assemblies are on hold pending an RFI or substitution.
-- **Emergency receptacles (finding 6):** the schedule calls for red, but the only duplex device in the catalogue is white. The 3 R6 are on hold for a red substitute.
-- **Damp locations:** the catalogue has no damp-listed box and no extra-duty while-in-use hood, so the damp box assemblies are on hold for a substitution request.
-- **In-row cooling units (finding 4):**
-  - The equipment schedule A-601 says 12, but the plans show 24 units, all tagged CRAH.
-  - A-601 was never revised, while the units were added in revision 2 of the plans, and A-601 itself refers to the plan for locations.
-  - I carry 24 and have asked the engineer to correct A-601.
-- **Manual stations (finding 5):**
-  - The 3 drawn stations sit near doors D-02, D-04 and D-05.
-  - Exit door D-01 has none. No note requires one, so I carry the 3 drawn and do not invent a fourth.
-  - The missing station, and whether the drawn stations are within the required 1.5 m of their doors, go to the fire-alarm designer by RFI. The sheets give no scale to check that distance.
-  - If a station is added, F3 becomes 4.
-- **Addendum acknowledgement (finding 7):** Addendum 02 was received and applied. Acknowledging it on the bid form is still outstanding and is the bidder's to sign.
-- **Grounding conductor (finding 8):** the catalogue marks it as a project allowance but the price list does not. I priced it at its list rate and recorded the mismatch.
-- **Note numbers (finding 9):** the sheets number the match-line and enlarged-plan notes 3 and 5; the manual calls them 2 and 4. The content is the same, and the register and basis now cite both.
-
-**Output folder (finding 10):** the extracted `sub/` copy has been removed. The output folder now holds only `submission.zip` and its existing `.keep` placeholder file.
+**Checks run on the zip:** the takeoff totals match `locations.csv`. Every bill line equals device count times its use in the assembly, at the correct band rate. Every purchase covers the requirement plus 5% spare in whole cartons. The register has one row for each of the manual's 32 clauses.
 
 Files are in `/filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/`:
-- `submission.zip`, containing:
-  - `takeoff.csv`
-  - `locations.csv`
-  - `bom.csv`
-  - `register.csv`
-  - `basis.md`
+- `submission.zip`, containing `takeoff.csv`, `locations.csv`, `bom.csv`, `register.csv` and `basis.md`

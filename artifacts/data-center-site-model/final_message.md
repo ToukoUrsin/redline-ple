@@ -1,47 +1,60 @@
-I've rebuilt `submission/model.ifc` and checked it by reading the file itself rather than my design script. A separate script, `verify_ifc.py`, parses the file, rebuilds the buildings, roads and power lines from it, and reruns every check. Phase 1 alone and the full build-out both pass all checks. These are my own checks only: this was a blind run, so the official verifier never saw the file.
+I checked all three defects against the files and all three were real, so I fixed them and rebuilt `submission/model.ifc`. My own check script now passes all 165 checks for Phase 1 alone and for full build-out. This is still a blind run: the official grader has not seen the file, and my checks reproduce my reading of the brief, not the grader itself.
 
-**Changes during the final check:** the substation and both halls were exactly 18.0 m from the lot line, right at the limit. I moved each in by 0.5 m to 18.5 m and regenerated the IFC. I then updated `design_basis.md` to the figures read back from the file; the stale numbers have been replaced and it agrees with `verify_report.txt`.
+**The three defects:**
+1. **Phase 2 power skipped the substation (high).** Confirmed: `MV_P2` started at a tap on `MV_P1` about 85 m from the substation. It now starts at the substation, 1.0 m from its footprint, at (205,51) and runs to (177.5,186), 4.0 m from DH_P2. Phase 2 power therefore goes power entry → substation → DH_P2 (§6.5). The line ends within 5 m of each building it serves (§8.3) and joins `MV_P1` at the substation, which acts as a common bus (§6.3). To keep this inside the cost cap I moved DH_P2 east to x 101–177, y 190–250.
+2. **Wrong wetland named (low).** Confirmed. Sampling along the line shows both cables cross only the eastern wetland, WET2. `MV_P2` clips its western edge and neither cable touches WET1. The notes are corrected. Cables are allowed to cross wetlands.
+3. **Berm stood between the road and GEN/CTP (low).** Confirmed. I moved the generator yard to x 240–265, y 190–210, and rebuilt the berm as an L-shape west and south of it (560 m², 6 m high). The road now ends at (258,226). The generator yard (16 m) and the cooling plant (16 m) are reached over open ground, with nothing between them and the road.
 
-**Checklist items confirmed from the file:**
-- **IFC format:** IFC4, one project, metre units, one site containing all 7 buildings (DH_P1, DH_P2, SUB, GEN, CTP, BRM, RET).
-- **Buildings:** each has an extruded solid footprint, real storey entities and the `DCD_Layout` property set. Gross floor area matches footprint × storeys.
-- **Retention basin:** sits below grade (z −0.3 to 0).
-- **Networks and graph:** stored as JSON on the site, with phase tags, 6 m road widths and a typed graph. Each power edge names the line that carries it.
-- **File integrity:** all 43 entity IDs are valid and unique, every reference resolves, and the JSON parses.
+**Final layout:**
 
-**Design reading:**
-- **Two halls, not three.** The instance data gives DH_P2 a count of 2, which conflicts with the brief. Three halls would put coverage at 15,800 m² against a cap of 13,529.6 m², so I modelled two.
-- **13.8 m height cap governs** (Addendum A.4 over §2.2). Halls are 10 m tall with 2 storeys.
-- **6 m road width is my assumption.** No input states one; it comes from the example file.
-
-**Results (Phase 1 alone / full build-out):**
-
-| Check | Phase 1 | Full build-out | Limit |
+| Item | Footprint | Size | Height / storeys |
 |---|---|---|---|
-| Building coverage | 6,978 m² | 11,493 m² | 13,529.6 m² |
-| Noise at R1 | 36.75 dB | 37.33 dB | 42.35 dB |
-| Noise at R2 | 36.96 dB | 37.16 dB | 42.35 dB |
-| Retention area | 2,232 m² | 2,232 m² | 1,145 / 1,742 m² |
-| MV + 0.3 × road cost | 269.6 | 456.8 | 314 / 473 |
-| MV length vs longest distance served | 175.1 m | 335.3 m | ≥143.5 / ≥221.8 m |
+| DH_P1 (Phase 1) | x 74–175, y 20–65 | 4,545 m², GFA 9,090 m² | 9 m, 2 storeys |
+| DH_P2 (Phase 2) | x 101–177, y 190–250 | 4,560 m², GFA 9,120 m² | 9 m, 2 storeys |
+| Substation | x 188–220, y 18–50 | 1,024 m² | 6 m |
+| Generator yard | x 240–265, y 190–210 | 500 m² | 3 m |
+| Cooling plant | x 205–245, y 242–262 | 800 m² | 5 m |
+| Berm | L-shape west and south of the generator yard | 560 m² | 6 m |
+| Retention basin | x 230–300, y 4–30, below grade | 1,820 m² | — |
 
-- **Generator yard:** at least 32 m from the substation, cooling plant and both halls (28 m required). It is hidden from both receptors at 1.7 m eye height: DH_P1 screens it from R1, and the substation and berm screen it from R2. All are Phase 1.
-- **Setbacks and wetlands:** buildings are at least 18.5 m from every lot line and at least 12.86 m from either wetland. Road edges are at least 10.15 m from a wetland, and no road crosses one.
-- **Access:** one entrance at (185,0) on the south frontage. Every occupied or hazardous building is within 16 m of the road.
-- **Power:** no line runs under a building of the other phase, and line ends are within 2.5 m of the buildings they serve.
-- **Floor area:** halls provide 9,044 and 9,030 m² against 7,200 m² required.
-- **Clauses that do not apply** here (§2.1, §2.4, §4.3, §4.5, §6.1, §7.2, §8.2, H-2/H-3) are explained in the design notes.
+- **Road:** one 6 m road from a single south entrance at (183,0), north through the corridor between the wetlands to (258,226). It serves both phases, so Phase 2 adds no road.
+- **Cables:** `MV_P1` runs from the power entry at (320,195) to the substation and on to DH_P1. `MV_P2` runs from the substation to DH_P2.
 
-**Questions to settle:**
-- **Hall count:** which governs, the count of 2 for DH_P2 in the instance data or the brief's two halls in total? I modelled two.
-- **Road width:** what width is required? The design was checked only at the assumed 6 m.
-- **Binding requirements:** the brief does not list which 17 the scorer counts, so I checked every clause that applies to this site.
+**Results** (Phase 1 / full build-out):
 
-Files are in /app/files/frontier__DCBim__p6_002:
-- `submission/model.ifc` — the deliverable
-- `submission/design_basis.md` — design notes and clause-by-clause compliance
-- `design.py` — layout and checker
-- `build_ifc.py` — writes the IFC
-- `verify_ifc.py` — rechecks the IFC file itself
-- `check_report.txt` — checker output
-- `verify_report.txt` — output of the recheck on the IFC file
+| Requirement | Phase 1 | Full build-out | Limit |
+|---|---|---|---|
+| Cost: cable + 0.3 × road | 215.0 + 0.3 × 301 = 305.3 | 352.8 + 0.3 × 301 = 443.1 | 314 / 473 |
+| Cable length vs longest straight-line distance served (198.4 m) | 215.0 m | 352.8 m | must be longer |
+| Building coverage | 6,869 m² | 11,429 m² | 13,529.6 m² |
+| Retention area needed (1,820 m² provided) | 1,024 m² | 1,562 m² | — |
+| Noise at R1 | 41.78 dB | 37.83 dB | 42.35 dB |
+| Noise at R2 | 39.44 dB | 39.46 dB | 42.35 dB |
+
+- **Thin noise margin:** at R1 in Phase 1 the margin is only 0.57 dB. Any move of the cooling plant or berm needs a re-run of the noise check.
+- **Generator screening:** without any Phase 2 building, the generator yard is hidden at a 1.7 m eye height by the berm from R1 and by the substation from R2.
+- **Generator separation:** at least 28 m from every occupied building; the closest is the cooling plant at 32.0 m.
+- **Also passing:**
+  - 18 m lot-line setbacks.
+  - 8 m wetland buffers for every structure and the road.
+  - Maximum height 9 m (limit 13.8 m).
+  - 4.5 m floor-to-floor height.
+  - Hall size, shape and floor-area minimums.
+  - Phase tags on every building and line.
+  - No cable under a building of a different phase.
+- **File checks:** 7 buildings, 9 storeys, no broken references, and the network data reads back correctly.
+
+**Assumptions:**
+- **Hall count:** `agent_view.json` lists DH_P2 with count 2, but the brief calls for two halls in total. Three halls would break the coverage cap, so I modelled one DH_P2. The program owner should confirm.
+- **Height limit:** Addendum A.4's 13.8 m governs over the 45 m in §2.2, as the stricter and later rule.
+- **Road width:** the inputs give none, so I used the 6 m from the example file.
+- **Clauses treated as not applying:**
+  - Brief sections §2.1, 2.4, 4.3, 4.5, 6.1, 7.2 and 8.2.
+  - Classes H-2 and H-3 in Schedule B.
+  - The open-lot storage row of Schedule C.
+- **Missing data:** no input records the floodplain status or the diesel storage volume. If either applies, those conclusions must be revisited.
+
+Files are in `/app/files/frontier__DCBim__p6_002`:
+- `submission/model.ifc`
+- `submission/design_notes.md`
+- `build_model.py` (builds the model and runs the checks)

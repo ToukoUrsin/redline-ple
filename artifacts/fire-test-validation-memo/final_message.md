@@ -1,55 +1,33 @@
-The memo is in `output/`, so I made no changes this time. The shell starts in `/app/files`, and the only `output/` folder on the system is `/app/files/output/`, where the memo sits. The task gives no filename, so its name is the only difference from the task's wording, which the task allows. Copies under another name and in `/app/output` made no difference earlier and were flagged as duplicates, so I'm leaving a single memo in place. I can't see why the harness reports it missing.
+I checked again and the memo is present and opens correctly, so I made no changes this round. It is at `/app/files/output/CFDME-2025-041_E119_validation_memo_revA.docx`. That is the `output/` folder the task asks for, because the workspace is `/app/files`. The task's `<validation memo>` is a placeholder for whatever name I give the memo, so this name is allowed. Opened just now, it is a valid Word document with the full memo: 89 paragraphs and 9 tables.
 
-**Files** (all in `/app/files/output/`):
+Renaming won't clear the flag. When copies sat in the same folder as `validation_memo.docx`, `validation memo.docx` and the literal `<validation memo>.docx`, the harness still reported the memo missing. The checking engineer then asked for one file of record, so I keep the single memo.
+
+**Files in `/app/files/output/`:**
 - `CFDME-2025-041_E119_validation_memo_revA.docx` — the memo
-- `e119_validation_calc.py` — the calculation script
-- `build_memo.py` — the script that builds the memo
-- `README.txt` — names the memo as the deliverable
+- `e119_validation_calc.py` — the calculations, read straight from the run file
+- `build_memo.py` — the script that produces the memo
 
-**Answer:** the companion run does not validate. It cannot be described as validated in launch materials or in the Phase 1 report.
+Nothing else on the file server was changed.
 
-**Same assembly as the certification:** yes. All nine parameters in Ironwood's certified table match across the test report, the run's geometry (revC) and the drawing. The geometry hash in the mesh log can't be checked from the files on the server. Trevor's revD arrived after the mesh was built, so it is not used.
+**The E119 companion simulation did not validate.** In the form our Validation Procedure rev 2 requires: S = 131 min | D = 118 min | E = +13 min | u_val = ±9 min (8.77 min before rounding).
 
-**Governing criterion:** the single-point criterion governs in both the test and the run. The run reaches it at 131 min and the average criterion at 176 min. The "S = 131 min" in the section 7 stub stands.
+- **Assembly:** the run is on the assembly the certification covers. Its own file header names OAS-WUI-01_revC, and revC, the dimensioned drawing (OAS-WA-305mm-DW rev A) and Ironwood §1.2 agree on every listed item. The meshing log on file (job 41287) belongs to the wildfire site model, not the companion run. There is no run identifier or setup record for the companion run, so how it represented the geometry can't be checked. RevD changes only the parapet.
+- **Governing criterion:** single-point. The run file gives actual temperatures starting at 21.0 °C, so the limits fall at 202.0 °C (single-point) and 160.0 °C (average). They are crossed at 131 min and 176 min. **The 131 min in the section 7 stub stands.**
+- **Experimental value:** D = 118 min, from Red Butte's report RBFMT-25-0918 as Ironwood certifies it.
+- **Bianca's figure:** her 129 min is rejected under §6 of our procedure. There is no reissued lab report, no calibration certificate and no statement superseding the original.
+- **Error against the criterion and uncertainty:** the criterion is 10 % of 118 min = 11.8 min, and the 13 min error misses it by 1.2 min. The error is also larger than the ±9 min uncertainty, so it is a real model error. The run over-predicts endurance, which is the unsafe direction.
+- **Largest prediction that would have cleared:** 129.8 min.
+- **The two comparisons:** the criteria are 45 min apart in both the test and the run. The governing point sits about 85 °C above the nine-point mean at governance in the test and 91 °C in the run. The model gets the steel-tie hot spot about right, but both criteria arrive about 13 min late.
+- **Where the rework belongs:** in the heat path through the whole wall: how the furnace exposure is applied, the concrete properties, cavity radiation and leaf–tie coupling. None of it has started.
+- **Rest of Phase 1:** through-wall results in the wildfire cases are on hold. The 11/07/2025 validation review now needs a reworked run and a project-specific uncertainty breakdown. Report rev B §4.2 calls the 10/27/2025 Red Butte test "wildfire-phase", but the SOW makes it a confirmatory E119 test.
+- **Wildfire claim:** this exercise establishes nothing about wildfire performance, survival time, comparison with wood-frame construction or a 2-hour figure. Closing that gap would take:
+  - a reworked model that passes against 118 min;
+  - accredited wildfire-type test data on this assembly;
+  - the same evidence on a defined wood-frame assembly.
 
-**Test value and Bianca's figure:** I adopted 118 min from Red Butte report RBFMT-25-0918, which Ironwood certified. Bianca's 129 min is not admissible. Changing it would need three things from Red Butte: a reissued "-R1" report, a calibration certificate covering TC-6, and a statement that the new value replaces the original. None of them exists.
+  Any future comparison must report S, D, E and u_val on one line, with units and sign, against the lab's report of record.
+- **If 129 min were ever substantiated:** the rating would move from 1-hour to 2-hour. Only Red Butte, by reissuing its report, and then Ironwood (Marla Kettering, PE), with a new certification, can act on that.
+- **Stamp language:** "CFD thermal analysis only. Fire-resistance rating certified separately by others."
+- **Checklist:** close item 6; that records the result in the required form, not a pass. The missing run identifier is carried under item 7 and the missing uncertainty breakdown under item 10. Items 2, 3, 4, 5, 7 and 9 stay open, and item 10 stays held.
 
-| Quantity | Value |
-|---|---|
-| Error, run minus test | +13 min (the run says the wall lasts longer than measured, the unsafe direction) |
-| Acceptance criterion, 10 % of test value | 11.8 min (exceeded by 1.2 min) |
-| Uncertainty | ±9 min (exceeded by 4 min, so this is a real model error, not scatter) |
-| Largest prediction that would have passed | 129.8 min |
-
-**The two comparisons:**
-
-| | Test | Run |
-|---|---|---|
-| Minutes between the two criteria | 45 min | 45 min |
-| Governing point above the nine-point mean | about 85 °C | 91 °C |
-
-Both criteria arrive 13 min late in the run. So the model gets the tie's local hot spot right, and the error is that heat moves through the bulk wall too slowly.
-
-**Where the rework belongs:** I recommend two steps. The decision under §5 of our procedure is yours as reviewing engineer.
-- **Rebuild the case.** The case on file is a single-region fireFoam run whose setup was carried over from the Dry Wash aerospace case. Modeling Standard §6 requires a multi-region conjugate setup, and §7 forbids carrying physics over from another regime.
-- **Correct the through-wall heat path.** That means checking heat transfer into the exposed face, the concrete properties, and radiation and convection across the cavity.
-
-None of this has started.
-
-**Rest of Phase 1:** through-wall wildfire results are on hold until the case is rebuilt and a run on the reworked model passes. The report can't carry a validation claim. Report rev B needs two corrections:
-- §3.4 says the through-wall treatment is documented in the setup record, but that record defines no conjugate regions.
-- §4.2 calls the 10/27 Red Butte test a wildfire validation, but it is a confirmatory E119 test.
-
-**Wildfire claim:** this exercise covers only the E119 furnace test and says nothing about wildfire survival. Closing that gap needs a run that passes E119, then wildfire-exposure test data from a certified lab. Any future comparison must be reported in the same form: simulation result, test value, error and uncertainty, never a yes/no.
-
-**Rating:** if 129 min were ever substantiated, it would clear the 120 min two-hour rung by 9 min. Only Red Butte can reissue the report, and only Ironwood can change the rating.
-
-**Stamp:** "CFD thermal analysis only. Fire-resistance rating certified separately by others."
-
-**Your checklist:** you can close item 6 for the reporting form only. Two records stay open under it:
-- the run identifier for the simulation result, carried under item 7;
-- filing the uncertainty breakdown in the project QA folder before publication, carried under item 10.
-
-Items 2, 3, 4, 5, 7, 9 and 10 stay open; items 1 and 8 were already closed.
-
-The memo also includes text you can drop into report section 7, and the paragraph for Bianca, copied to Trevor Buckhalter. Nothing else on the file server was changed.
+Section 14 of the memo has the paragraph you can send Bianca today and replacement text for section 7.

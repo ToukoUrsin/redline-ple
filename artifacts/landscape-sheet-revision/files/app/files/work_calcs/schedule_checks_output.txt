@@ -1,0 +1,31 @@
+Windmill Ln: 2560 lf -> 128 req, 34 shown, short 94, avg spacing shown 75.3 ft
+Interior collector (both sides): 1180 lf -> 59 req, 16 shown, short 43, avg spacing shown 73.8 ft
+Rainbow Blvd: 420 lf -> 21 req, 8 shown, short 13, avg spacing shown 52.5 ft
+TOTAL 4160 lf 208 req 58 shown 150 short
+Windmill south boundary CP-110->CP-120->CP-119: 2641.92 ft (L-2 says 2,560; diff 81.92) -> 133 trees
+Rainbow west boundary CP-101->CP-110: 665.09 ft (L-2 says 420; diff 245.09) -> 34 trees
+existing tree line 148000 gal -> 0.45 ac-ft; each added tree +2000 gal =  0.0061 ac-ft
+existing total 3.2800000000000002
+EE 7.09 now 31040
+NRS 278.360 successive map deadline 2026-12-23 53 days from 10/31; 12/18 margin 5
+resubmit 11/16/2026 -> 20 weekdays ends 2026-12-14
+resubmit 11/20/2026 -> 20 weekdays ends 2026-12-18
+resubmit 11/25/2026 -> 20 weekdays ends 2026-12-23
+resubmit 11/30/2026 -> 20 weekdays ends 2026-12-28
+latest resubmittal for 20 weekdays to end 12/18: 2026-11-20
+latest resubmittal for 20 weekdays to end 12/23: 2026-11-25
+TAB 12/16 filing 11/25 days from 10/31: 25
+Sewer conf expired 09/30/2026, days lapsed at 10/31: 31
+Title effective 07/01/2026 age at 11/30: 152 days
+10/31/2026 Saturday
+11/25/2026 Wednesday
+11/30/2026 Monday
+12/16/2026 Wednesday
+12/18/2026 Friday
+12/23/2026 Wednesday
+12/28/2026 Monday
+tree gal now 148000 0.454 ac-ft; at 208 street trees 448000 1.375 ac-ft; increase 0.921
+worksheet total now 3.28 ; with 208 street trees, turf/drip unchanged 4.2
+EE 7.09 now 31040 at 214 trees 103790 increase 72750
+11/22/2026 is Sunday
+Title report effective 07/01/2026; six months later = 01/01/2027; age at 11/30/2026: 152 days

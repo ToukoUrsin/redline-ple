@@ -1,66 +1,62 @@
-I checked all ten defects from the checking engineer against the source documents. All ten were real, and all are fixed in the rebuilt `submission.zip`. The design itself is unchanged and every design check still passes in my own model; there was no independent verifier, so these are my checks only. The erection-bracing condition is now explicitly on hold.
+All six reported defects were real, and I fixed each one. The fixes changed one design item: two roof-opening members failed the new compression check and were upgraded. The rebuilt package still passes every check in my own implementation of the project's analysis protocol (DAP-2), on all 12 listed cases and on all 24 combinations of direction, eccentricity sign, mass case, orthogonal option and stage. No verifier was available, so the offline re-analysis may differ. I reopened all five files from the new zip to confirm the changes; cost, deflection and member sizes agree across them.
 
 **What I changed**
-1. **A-101 Rev 1 archive drawing.** It does show RTU-1 to RTU-6, so my earlier statement was wrong. I now record the real anomaly as a conflict: Rev 1 has the same issue date as Rev 3 (2026-08-14) yet already shows RTU-5 and RTU-6, although its note 8 says they were added later. Roof-top unit data still come only from M-601 Rev 3 and A-101 Rev 3.
-2. **West-wall panel count.** The count of 14 panels (80 in total) is an inference from the scan, not a recorded fact. Field change FC-018 and an as-built west-wall panel list are not in the project record; I have raised an RFI for them (RFI-B-01). The cost is 340,219.04 USD at 80 panels and 342,979.04 USD at 81 panels; both are under the 395,000 USD cap. The statement that nothing was missing from the record is removed.
-3. **SDC-02 s.5 requirements, now registered from their source:**
-   - a continuous drag strut across every wall opening 12 ft or wider;
-   - continuous chords on all four edges and on all four sides of both roof openings.
-   - Louvers L-1, L-2 and L-3 (12–16 ft wide, 14–24 ft above floor) are treated as wall openings.
-   - The design basis now names the drag line over each opening. Door D-4 is the one that spans the DR-S1/DR-S2 splice at X = 120 ft.
-4. **LRFD labels.** Every calculation sheet now carries an LRFD note covering its loads and capacities, and SDC-02 s.9 is in the register.
-5. **Chord and collector capacity.**
-   - The L4x4x3/8 section properties and A36 grade come from the AISC Manual, not the record; this is now stated, and they are to be confirmed on the shop drawings.
-   - Tension and compression are now separate: φTn = 92.7 k in tension. Lines on the walls are braced continuously by the panels and deck. Opening framing, braced by joists at 6 ft, has φPn = 58.9 k in compression.
-   - The highest compression ratio is 0.20.
-6. **Erection bracing.** The erection log records "raking brace @ 20 ft" on every row but gives no capacity. The erection-bracing requirement is on hold, not reported as met, until the erector confirms the installed capacity (RFI-B-04).
-7. **Geotech shear-wave velocity.** The report's own layer table gives 959.5 ft/s, not the stated 905 ft/s. I record the mismatch; both values are in the Site Class D range, so the site class is unchanged.
-8. **Other conflicts now recorded:**
-   - Panel marks in RFI-041 and PCS-014 disagree with PC-101 (RFI-B-02).
-   - The erection log shows the equipment-yard opening at 44 ft before the entry that records its widening.
-   - The transmittal lists superseded items as issued for design and shows M-601 at rev "-".
-   - The architectural cover sheet still shows Risk Category II.
-   - RTU-3 sits on the edge of roof opening RO-1 (RFI-B-03).
-9. **Missing register rows added** (now 79 rows, none blank):
-   - OBD-CDDC-B s.2.2, s.3.1 and s.5.6;
-   - SDC-02 s.4, s.7, s.9, s.10 and s.11;
-   - DAP-2 s.3, s.5, s.6.1, s.6.2, s.6.4 and Appendix A;
-   - RFI-041, ERL-2026-08 and S-201 notes 1, 2 and 4.
-10. **Wall system height basis.** It is now the 28 ft building height against the 40 ft tabulated limit for intermediate precast walls. Footnote i, which covers storage warehouses, is no longer relied on.
-
-I also moved the drawing's revision block to Rev 1, added notes on the cost sensitivity, the hold and the drag struts, and corrected the anchorage working in the design basis: the minimum 0.50 Wp governs, giving Fp = 858 plf.
+1. **Open items (`design_basis.md` §10).** The claim that no result depends on an unrecorded value was wrong, and I removed it. §10 now lists ten missing records (R1–R10), each with who supplies it and what depends on it:
+   - **R1:** field change FC-018 (EY-1 widened to 44 ft), cited in the erection log but not in the record set.
+   - **R2:** clarification of the RFI-041 panel marks and which panels form the 14.5 ft pier.
+   - **R3:** brace capacity and removal records. The 12 kip figure is only the ERC-07 minimum; the erection log records just "raking brace @ 20 ft". Panels east of X = 180 stay braced until removal after deck fastening is confirmed.
+   - **R4:** a transmittal for the drawings, scan, control points and USGS files, which T-2026-118 omits.
+   - **R5:** record revision of PC-101, PC-301 and A-101 to the accepted as-built.
+   - **R6:** Engineer of Record confirmation of the RTU-3 support framing at the RO-1 edge.
+   - **R7:** Sapphire Geotechnical to confirm Vs,100 (905 ft/s stated against about 960 ft/s in the layer table).
+   - **R8:** a current wind basis.
+   - **R9:** the steel grade of the angles (A36 is assumed).
+   - **R10:** the footing uplift check and the collector-to-panel embed connections.
+2. **Constraint register.** I removed the template placeholder row and added 7 rows, for 62 in total:
+   - the base-shear equations (ASCE 7-22 12.8.1, Eqs 12.8-1/-2/-3/-5) and the period (12.8.2.1);
+   - redundancy ρ (12.3.4.2);
+   - the UFC 3-301-01 §3-6.3 replacement for collector forces;
+   - the validity condition of the deck table (BDS Table 4: 6 ft span, 3 or more spans);
+   - the limit of 1 to 4 connectors per joint (RPC §2);
+   - the rule that braces come off only after the deck is fastened (ERC-07 §2).
+3. **Redundancy ρ (new `design_basis.md` §4a and the `BASE_SHEAR` sheet).** ρ = 1.0 now has a stated basis under 12.3.4.2(b):
+   - The plan is regular: Ax = 1.00 in every case, there are no re-entrant corners, and the roof openings are 9.3 % of the area.
+   - Every wall line has at least two bays: S 5.9, N 8.4, W 4.7 and E 5.8 (wall length ÷ 28 ft).
+   - Using ρ = 1.3 instead would raise the worst tie-down to 72.0 kips, above the 66.0 kip capacity of BA2. Because condition (b) is met, BA2 stands.
+4. **Compression check.** Added an AISC E3 single-angle check with the angles braced by the joists at 6 ft. L4x4x3/8 gives φPn = 58.9 kips and L6x4x1/2 gives 106.8 kips. The roof-opening members OP-2S (48.4 kips) and OP-2N (45.4 kips) were upgraded to L6x4x1/2, which adds $1,200. The edge chords and wall drag struts are braced continuously by the panels.
+5. **Wind.** The memo WM-2026-09 is in the superseded archive, so I no longer rely on it. The basis now says no current wind basis has been issued, so whether seismic governs over wind cannot be judged from the record; this is open item R8.
+6. **Spandrel openings.** L-1 (60–72), L-2 (154–170) and L-3 (108–120) are now listed individually in `as_built_piers` with sill 14 ft and head 24 ft. The head height is now the same in the JSON and the narrative.
 
 **Final design (LRFD)**
-- **Wall system:** intermediate precast shear walls, R = 4, Ω0 = 2.5 (2.0 for collectors), Cd = 4. Ordinary walls are not permitted in this category, and special walls would exceed the budget.
-- **Deck patterns:**
+- **Seismic basis:** Risk Category III (Ie 1.25), Site Class D, SDS 0.44, SD1 0.24, Seismic Design Category D.
+- **System:** intermediate precast shear walls (UFC 3-301-01 Table 3-1 row A.6), with R = 4, Ω0 = 2.0 and Cd = 4.
+- **Base shear:** Cs = 0.1375, W = 2,270.5 kips, V = 312.2 kips.
+- **Diaphragm design force:** w_px is 1,105 plf E-W and 947 plf N-S.
+- **Wall-line forces:** the largest are about 162–166 kips on each wall line.
 
-  | Pattern | Zones |
-  |---|---|
-  | P5 | Z1, Z2, Z4, Z5, Z6, Z9 |
-  | P4 | Z8, Z10, Z12 |
-  | P3 | Z3, Z11 |
-  | P2 | Z7 |
+| Item | Selection | Governing check |
+|---|---|---|
+| Deck attachment | P5 at Z1, Z4, Z6, Z9; P4 at Z3, Z5, Z8, Z10, Z12; P3 at Z2, Z11; P2 at Z7 | Z1 at 1,046 of 1,101 plf (0.95) |
+| Roof deflection (amplified) | 3.47 in on the listed cases, 3.80 in on the 24 combinations | Limit 4.0 in |
+| Chords and members | L6x4x1/2 for CH-S, CH-N, OP-2S and OP-2N; L4x4x3/8 on all other lines | Forces amplified by Ω0 |
+| Panel joints | No joint connectors | Cheapest on every wall line |
+| Base tie-downs | BA2 at every panel | Worst is 55.4 of 66.0 kips |
+| Wall anchors | WA2 at 10 ft | 12.0 of 13.95 kips (0.86); governs on all four walls |
 
-- **Chords, collectors and opening framing:** all 20 lines are L4x4x3/8 (C1).
-- **Each wall line:** no vertical joint connectors, a BA2 base tie-down on every panel, WA2 anchors at 10 ft and 36 ft deep subdiaphragms.
-- **Erection bracing:** at least 12 kip at no more than 20 ft required; on hold as above.
+**Cost:** $344,955 installed against the $395,000 cap, leaving $50,045.
 
-**Key results**
-- Seismic weight 2171.0 k, coefficient Cs = 0.1375, base shear 298.5 k.
-- Distributed diaphragm force: 1069.4 plf E-W and 916.7 plf N-S.
-- Parapet transfer 316.1 plf; out-of-plane wall force 858 plf.
-- Largest wall forces: north wall 170.1 k (case S09), east wall 162.3 k (case S08).
-- Largest deck shear: 968 plf against 1101 plf; the highest deck ratio is 0.90.
-- Roof deflection 3.12 in against 4.0 in; wall drift 0.155 in against 5.04 in.
-- Governing check on every wall line: wall anchorage, 12.01 k against 13.95 k (ratio 0.861).
-- Installed cost: 340,219.04 USD (86 % of the cap), or 342,979.04 USD at 81 panels.
-
-After the rebuild I re-opened every file in the zip. The five files are at the top level; the drawing loads with no audit errors; every calculation sheet carries its LRFD note; and the JSON and both spreadsheets load. The scripts that rebuild everything are in `/filesystem/work/` (`python3 make.py design_final.json`).
+| Item | Cost |
+|---|---|
+| Deck attachment | $78,435 |
+| Chords, collectors and drag struts | $28,512 |
+| Base tie-downs | $73,710 |
+| Wall anchors | $14,448 |
+| System detailing premium | $149,850 |
 
 Files are in `/filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/`:
-- `submission.zip`, containing:
-  - `design_record.json`
-  - `diaphragm_plan.dxf`
-  - `seismic_calculations.xlsx`
-  - `constraint_register.xlsx`
-  - `design_basis.md`
+- design_record.json
+- diaphragm_plan.dxf (revision block now shows Rev 1)
+- seismic_calculations.xlsx
+- constraint_register.xlsx
+- design_basis.md
+- submission.zip (contains the five files above)

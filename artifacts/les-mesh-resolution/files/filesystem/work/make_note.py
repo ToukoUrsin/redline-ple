@@ -1,124 +1,181 @@
+import math
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml.ns import qn
-from docx.oxml import OxmlElement
+
+# ---- numbers (all from files; see resolution_calc.py) ----
+g = 9.81
+Q = 30.1e6
+def Dstar(Q, rho, cp, T): return (Q / (rho * cp * T * math.sqrt(g))) ** 0.4
+D_rep = Dstar(Q, 1.204, 1005, 293.15)          # 3.742 m
+p750 = 101325 * (1 - 2.25577e-5 * 750) ** 5.25588
+D_site = Dstar(Q, p750 / (287.05 * 308.15), 1005, 308.15)  # 3.879 m
+assert abs(D_rep - 3.742) < 0.001 and abs(D_site - 3.879) < 0.001
 
 doc = Document()
-sec = doc.sections[0]
-sec.left_margin = sec.right_margin = Cm(2.0)
-sec.top_margin = sec.bottom_margin = Cm(1.8)
-st = doc.styles['Normal']; st.font.name = 'Calibri'; st.font.size = Pt(9.5)
-st.paragraph_format.space_after = Pt(2)
+st = doc.styles['Normal']; st.font.name = 'Calibri'; st.font.size = Pt(10)
+for s in doc.sections:
+    s.left_margin = s.right_margin = Cm(1.9); s.top_margin = s.bottom_margin = Cm(1.6)
 
-def shade(cell, hexcolor):
-    tcPr = cell._tc.get_or_add_tcPr()
-    sh = OxmlElement('w:shd'); sh.set(qn('w:val'), 'clear'); sh.set(qn('w:color'), 'auto'); sh.set(qn('w:fill'), hexcolor)
-    tcPr.append(sh)
+def P(text='', bold=False, size=None, italic=False, space=4):
+    p = doc.add_paragraph()
+    r = p.add_run(text); r.bold = bold; r.italic = italic
+    if size: r.font.size = Pt(size)
+    p.paragraph_format.space_after = Pt(space)
+    return p
 
-def h(text):
-    p = doc.add_paragraph(); r = p.add_run(text); r.bold = True; r.font.size = Pt(11.5)
+def PR(parts, space=4, style=None):
+    p = doc.add_paragraph(style=style) if style else doc.add_paragraph()
+    for t, b in parts:
+        r = p.add_run(t); r.bold = b
+    p.paragraph_format.space_after = Pt(space)
+    return p
+
+def H(text):
+    p = doc.add_paragraph(); r = p.add_run(text); r.bold = True; r.font.size = Pt(12)
     r.font.color.rgb = RGBColor(0x1F, 0x3A, 0x5F)
-    p.paragraph_format.space_before = Pt(5); p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.space_before = Pt(8); p.paragraph_format.space_after = Pt(3)
 
-def para(text, bold_lead=None, style=None):
-    p = doc.add_paragraph(style=style)
+def B(text, bold_lead=None):
+    p = doc.add_paragraph(style='List Bullet')
     if bold_lead:
         r = p.add_run(bold_lead); r.bold = True
     p.add_run(text)
+    p.paragraph_format.space_after = Pt(2)
     return p
 
-def bullet(text, bold_lead=None):
-    return para(text, bold_lead, style='List Bullet')
-
-_n=[0]
-def num(text, bold_lead=None, restart=False):
-    if restart: _n[0]=0
-    _n[0]+=1
-    p = para(text, (f"{_n[0]}. ")+(bold_lead or ''))
-    p.paragraph_format.left_indent = Cm(0.63); p.paragraph_format.first_line_indent = Cm(-0.5)
-    return p
-
-def table(rows, widths, header=True, size=9):
-    t = doc.add_table(rows=len(rows), cols=len(rows[0])); t.style = 'Table Grid'
-    t.autofit = False
-    tblPr = t._tbl.tblPr; lay = OxmlElement('w:tblLayout'); lay.set(qn('w:type'), 'fixed'); tblPr.append(lay)
-    grid = t._tbl.tblGrid
-    for j, gc in enumerate(grid.findall(qn('w:gridCol'))): gc.set(qn('w:w'), str(int(widths[j].twips)))
+def table(rows, widths, header=True):
+    t = doc.add_table(rows=len(rows), cols=len(rows[0])); t.style = 'Light Grid Accent 1'
     for i, row in enumerate(rows):
-        for j, val in enumerate(row):
+        for j, v in enumerate(row):
             c = t.cell(i, j); c.text = ''
-            run = c.paragraphs[0].add_run(str(val)); run.font.size = Pt(size)
-            if header and i == 0:
-                run.bold = True; shade(c, 'D9E2F3')
-            c.width = widths[j]
-    for j, w in enumerate(widths):
-        for r in t.rows: r.cells[j].width = w
+            r = c.paragraphs[0].add_run(v); r.font.size = Pt(8.5); r.bold = (i == 0 and header)
+            c.width = Cm(widths[j])
     doc.add_paragraph().paragraph_format.space_after = Pt(0)
     return t
 
-# ---------- Title block
-p = doc.add_paragraph(); r = p.add_run('THE CFD ME  |  Tucson, Arizona  |  CFDME-2025-041  |  Resolution note rev A'); r.font.size = Pt(8.5); r.font.color.rgb = RGBColor(0x59,0x59,0x59)
-p = doc.add_paragraph(); r = p.add_run('Ocotillo WUI Phase 1 rev B — Peer-review checklist item 4 (resolution basis)'); r.bold = True; r.font.size = Pt(13)
+P('THE CFD ME  |  Tucson, Arizona  |  CFDME-2025-041  |  Resolution note rev A', size=8.5, italic=True)
+P('Technical Note — LES Resolution Basis, Peer-Review Checklist Item 4', bold=True, size=15, space=2)
+P('Ocotillo WUI Wildfire, Phase 1 — Phase 1 Report rev B', size=11, space=6)
 table([
-    ['To / copy', 'Marguerite Falk, PE (AZ PE #42798), Reviewing Engineer / Gordon Selby, PE (AZ PE #48213), originating engineer'],
-    ['Basis', 'Files already on the file server only; nothing re-run. Recomputed figures are arithmetic on recorded inputs (/filesystem/work/resolution_calc.py). Governing: QA Verification Standard rev 3 (QA-VS) §2, §3, §5, §6.'],
-    ['Date', '12/07/2026'],
-], [Cm(2.4), Cm(14.6)], header=False, size=8.5)
+    ['To', 'Marguerite Falk, PE (AZ #42798) — Reviewing Engineer'],
+    ['Cc', 'Gordon Selby, PE (AZ #48213) — Originating Engineer / Owner;  Renata Ellsworth — study author'],
+    ['Subject', 'Checklist Item 4 "Resolution basis: D*/dx and Pope resolved-TKE" — disposition from records on file'],
+    ['Basis', 'Records already on the file server only. No new simulation or analysis was run; the only arithmetic is re-evaluation of the standard D* formula with the inputs on file (script: /filesystem/work/resolution_calc.py).'],
+    ['Governing', 'QA Verification Standard rev 3 (QA-VS) §2, §3, §5, §6, §7; Modeling Standard rev 4 §4, §5, §8'],
+], [3.0, 13.6], header=False)
 
-h('Bottom line')
-bullet(' D*/dx = 7.5 uses the 0.5 m background cell. QA-VS §5.1 requires the cell size across the buoyancy-dominated region, which is 0.125 m on the fine grid. On that basis D*/dx ≈ 30, so the 5–10 band is NOT met.', 'Index: ')
-bullet(' Acceptance rests on the Pope resolved-TKE fraction alone: 84 % against ≥ 80 %, a 4-point margin. That value comes from a single probe in the fluid-only study, and its averaging window is not recorded for the fine grid.', 'Acceptance: ')
-bullet(' The resolved-energy figure was taken inside the 0.125 m refinement zone, not in the 0.5 m region the 7.5 figure describes. The ambient values are sea-level 20 °C, not the site. Site air raises D* about 3.6 %, which does not change the band outcome.', 'Region and ambient: ')
-bullet(' No. Item 4 stays OPEN. Closing it needs your written rulings on the two points in §2 (Pope-alone acceptance for this end use; withdrawal of the 10/08/2025 concurrence in the 7.5 basis), the missing study records, and a corrected Verification section. No new run is needed for the rev B result.', 'Can item 4 close? ')
+H('1.  Bottom line')
+P('Item 4 cannot close, and Phase 1 rev B cannot be signed on it. Under QA-VS §2 and §5.1, the plume resolution index has '
+  'to be taken with the cell size in the buoyancy-dominated (fire) region. The fine grid has 0.125 m cells in the fire '
+  'region, not 0.5 m, so D*/dx is about 30. That is outside the 5–10 band, so the band is not met. The 7.5 figure in '
+  'the report uses the 0.5 m background cells, which are outside the plume. That leaves the Pope resolved-TKE '
+  'criterion (84 % against ≥ 80 %) as the only basis for resolution acceptance, and that figure lacks the averaging '
+  'window that §6 requires. One question here needs your decision: whether Pope alone is enough for this deliverable '
+  'when, under §5, meeting both criteria is the default. Section 6 lists what would close the item. If Pope alone is '
+  'accepted, closing it is document work with no new runs. If both criteria are required, it needs new runs.')
 
-h('1. Where the index lands for the result the report rests on')
-para('Rev B rests on the fine grid of the fluid-only three-grid LES study (Case/verification/three_grid_study_outputs.txt): T_peak 1461 K, U_z,peak 12.4 m/s, puffing period 1.15 s (report §5.4, §6.1). No production LES exists yet. The only production solve on file is a steady RAS k-epsilon bring-up (log.solve_20251009_attempt3.txt), and no D*/dx or Pope statement can be made for it.')
+H('2.  Where the plume resolution index lands (result the report rests on)')
+P('The report rests on the fine grid of the fluid-only three-grid study. Report §5.4 gives its fine-grid peaks '
+  '(T_peak 1461 K, U_z,peak 12.4 m/s), and report §6.3 names it as the reporting grid. No production LES is on file '
+  '(see §4).', space=3)
 table([
-    ['Quantity', 'Value', 'Source / working'],
-    ['Q_dot', '30.1 MW', 'Scoping memo §5.1: 10,040 kW/m × 3.0 m'],
-    ['D* (recorded → recomputed)', '3.76 m → 3.74 m', '(30,100/(1.204·1.005·293.15·√9.81))^0.4 = 27.09^0.4 = 3.742 m. The recorded figure is an arithmetic slip; the effect is minor'],
-    ['dx used for 7.5', '0.5 m (background)', 'Report §6.3, App. C'],
-    ['dx in fire/plume region', '0.125 m', 'Study header: "two additional refinement levels above background", so 0.5/4. Check: fine min cell volume 0.001936 m³ = (0.1246 m)³'],
-    ['D*/dx background / fire region', '7.48 / ≈ 29.9', 'Fire-region value is above the 5–10 band, so QA-VS §5.1 is not met'],
-    ['Medium / coarse fire region', '≈ 21.4 / ≈ 15.0', 'Zone dx 0.175 / 0.25 m. Zone volume ≈ 2,450 m³ on all three grids, consistent with background/4'],
-], [Cm(4.2), Cm(3.2), Cm(9.6)], size=8.5)
-para('A value above 10 is "wasteful" rather than under-resolved, but §5.1 sets a band, so the result is still a non-conformance. Where the wrong claim sits in the record:')
-bullet(' "WITHIN required band 5-10" and "PASS on both criteria".', 'Three-grid study output: ')
-bullet(' "D*/dx = 7.52 lies inside the [5, 10] band", plus the claim that the basis "carries over" to the production mesh.', 'snappyHexMesh log: ')
-bullet(' "confirms the plume is adequately resolved".', 'Scoping memo §5.1: ')
-bullet(' App. C presents 7.5 as the resolution figure without the correct dx basis, and wrongly states that the production mesh uses "the same dx = 0.5 m background". The snappy log shows a 4.0 m background, with plume cells of 0.125–0.25 m (D*/dx ≈ 15–30).', 'Rev B: ')
-para('All of these statements should be withdrawn or corrected.')
+    ['Quantity', 'Value', 'Source on file'],
+    ['Fire HRR, Q̇', '30.1 MW (= 10,040 kW/m × 3.0 m)', 'Scoping memo §5.1; study fine-grid summary; report §3.3'],
+    ['D* as reported', '3.76 m', 'Report App. C; study resolution block; scoping memo §5.1'],
+    ['D* recomputed, same inputs', f'{D_rep:.2f} m  [(27.09)^0.4]', 'Memo arithmetic gives (27.08)^0.4 = 3.74 m, not 3.76 m; immaterial'],
+    ['Ambient basis of D*', 'ρ∞ 1.204 kg/m³, cp 1005 J/(kg·K), T∞ 293.15 K', 'Sea-level 20 °C standard atmosphere (memo §5.1)'],
+    ['dx used in report', '0.5 m (background)', 'Report App. C; study header "dx_bg = 0.5 m"'],
+    ['D*/dx as reported', '3.76 / 0.5 = 7.52 → "7.5, within 5–10"', 'Report App. C; study "PASS on both criteria"'],
+    ['dx in fire region (fine grid)', '0.125 m (0.5 m with two refinement levels)', 'Study header and report §6.2: "two additional refinement levels"; checkMesh min cell volume 0.001936 m³ = (0.125 m)³'],
+    ['D*/dx at fire-region dx', f'{D_rep:.2f} / 0.125 = {D_rep/0.125:.1f}', 'Above the band (QA-VS §5.1: above 10 counts as outside the band)'],
+    ['Coarse / medium, fire region', f'0.25 m → {D_rep/0.25:.1f};  0.175 m → {D_rep/0.175:.1f}', 'All three grids are above the band'],
+], [4.2, 5.4, 7.0])
+PR([('Band verdict: not met. ', True),
+    ('QA-VS §2 and §5.1 define dx as "the representative cell edge length across the buoyancy-dominated region". '
+     'The fire-refinement zone in the study is about 2,450 m³ on every grid (cells in zone × (dx_bg/4)³), and the plume '
+     'sits inside it. The 0.5 m cells are the background mesh outside that zone. The standard settles which dx applies, '
+     'so no separate ruling is needed on that. The "PASS on both criteria" line in '
+     'three_grid_study_outputs.txt and the 7.5 figure in report App. C are incorrect and must not be carried forward. '
+     'The production mesh does not rescue the index. Its log puts the plume box at level 4 (0.25 m) and the zone within '
+     '3.0 m of the source at level 5 (0.125 m), which gives D*/dx of about 15 and 30. The log also labels the 0.5 m level '
+     '"plume core", which contradicts its own refinement settings.', False)])
 
-h('2. What acceptance rests on, and what needs your decision')
-para('With §5.1 not met, acceptance rests on QA-VS §5.2 alone: Pope = 0.84 ≥ 0.80. The evidence for that figure has gaps:')
-bullet('It is a single axis probe.')
-bullet('It comes from the fluid-only study, which has no conjugate wall or ties and a 60 m domain top (production: 40 m).')
-bullet('No SGS closure is stated anywhere, although QA-VS §3(a) requires it.')
-bullet('The averaging window is described only for the coarse grid ("initial transient cleared by t ~ 8 s; 20+ puffing cycles sampled"). The fine-grid block that carries the 84 % records only "t = 40.00 s", with no start, end or cycle count. The window that QA-VS §5.2 and §6 require is therefore undocumented for this value.')
-para('QA-VS §5 accepts either criterion alone. However, it makes meeting both "the default expectation" for AHJ or life-safety end use, and rev B backs the client\'s public claim "more fire-resistant than wood-frame construction in a Sonoran WUI wildfire" (Buckhalter e-mail, 10/06/2025). The record cannot settle two points, which need your written ruling:', '')
-num(' Is acceptance on Pope alone permitted for this end use, and can a fluid-only-study value stand for the conjugate production mesh?', 'End use: ', restart=True)
-num(' Your 10/08/2025 scoping-memo concurrence in the 7.5 basis is superseded by §1 and should be withdrawn on the record.', 'Prior concurrence: ')
-para('The index value itself is not a decision. Under QA-VS §2 and §5.1 it is ≈ 30, out of band.')
+H('3.  What resolution acceptance rests on, and the decision for you')
+PR([('Basis. ', True),
+    ('With the index out of band, acceptance can rest only on QA-VS §5.2, the Pope criterion: 0.84 (84 %) on the '
+     'plume axis in the fine study grid, against a ≥ 80 % minimum, a margin of 4 percentage points. That figure comes '
+     'from the fluid-only study grid (11,196,000 cells, domain top 60 m, no wall assembly). It does not come from the '
+     'production mesh (11,214,862 cells, domain top 40 m, conjugate wall). QA-VS §5 accepts either criterion on its own, '
+     'so Pope alone is a permissible basis. It is not yet a complete one, because three things are not on file:', False)])
+B(' QA-VS §5.2 and §6 require the averaging window to be reported with the Pope figure. The fine-grid summary gives only '
+  '"sample time t = 40.00 s"; the window is not stated.', 'Averaging window not recorded.')
+B(' QA-VS §3(a) requires the SGS closure to be stated (Modeling Std §5: dynamic Smagorinsky or WALE). Neither the study '
+  'nor the report names it.', 'SGS closure not recorded.')
+B(' The production mesh has only one solve on file, a steady k-ε SIMPLE run (log.solve_20251009_attempt3; '
+  'controlDict has adjustTimeStep no and writeControl timeStep, contrary to Modeling Std §4). A RANS solve has no '
+  'k_sgs, so no resolved-TKE fraction exists for the production mesh. The snappy log itself says the Pope check is '
+  '"to be confirmed post-solve". Report §5.3 says puffing appears in "every solved case", but no production LES log '
+  'supports that.', 'No production-mesh evidence.')
+PR([('Decision needed from you (one item). ', True),
+    ('QA-VS §5 makes meeting both criteria "the default expectation for deliverables prepared for '
+     'authorities-having-jurisdiction or life-safety end use". This report supports a public claim about residential '
+     'fire performance in the WUI (SOW §1). Please rule in writing whether this deliverable falls under that default. '
+     'If it does, Pope alone cannot carry acceptance, the index has to be brought into band, and that needs new meshing '
+     'and runs, which are outside this exercise. The item would then stay open. If it does not, Pope alone can carry '
+     'acceptance once the gaps in §6 are filled. Your 10/08/2025 concurrence with the scoping memo does not decide '
+     'this. That memo\'s "7.5 … adequately resolved" was a pre-mesh sizing statement, and the memo itself defers '
+     'acceptance to "the firm QA standard". Nothing else in this note needs a ruling from you.', False)])
 
-h('3. Was the resolved-energy figure taken inside the region the index describes?')
-para('No. The probe is on the plume axis at 0.75·D* (about 2.8 m) above the source top, inside the fire refinement cylinder with 0.125 m cells. The 7.5 index describes the 0.5 m background region. The cylinder\'s radius and height are not recorded in any file, so the probe\'s position inside it is inferred rather than documented. The Pope value pairs with the ≈ 30 index, not with 7.5.')
+H('4.  Was the resolved-energy figure taken inside the region the index describes?')
+P('No. The Pope probe is on the plume axis at 0.75·D* ≈ 2.8 m above the source top, inside the fire-refinement zone '
+  'where cells are 0.125 m. The 7.5 index describes the 0.5 m background cells outside the plume, so the two figures '
+  'describe different cell populations. The 84 % is also from the fluid-only study grid, not the production mesh.')
 
-h('4. Do the ambient values behind D* represent the site?')
-para('No. D* uses ρ∞ = 1.204 kg/m³ and T∞ = 293.15 K, which is sea-level air at 20 °C. The site design ambient is 35–42 °C and RH 10–25 % (scoping memo §2; SOW §3.1; met CSV footer). The site sits at about 750 m (windload memo §2.1a), and the solve itself runs at 308.15 K.')
-para('Because ρ∞T∞ = p∞/R, temperature cancels and only site pressure matters. At ≈ 92.6 kPa, D* ≈ 3.88 m (+3.6 %), giving D*/dx ≈ 7.76 at 0.5 m, ≈ 15.5 at 0.25 m and ≈ 31.0 at 0.125 m. Humidity adds less than 0.4 %. Pairing a higher T with ρ held at 1.204 kg/m³ is inconsistent and would give 3.64–3.67 m. The band outcome is unchanged in every case.')
-para('Gap: no site barometric pressure is recorded, so the restated D* must name its pressure basis. The archived Dry Wash setup values (ρ = 0.4 kg/m³) must not enter any production case; this falls under checklist items 2, 3 and 5.')
+H('5.  Do the ambient values behind D* represent the site, and what would the site do?')
+PR([('No. ', True),
+    ('D* uses sea-level 20 °C air (ρ∞ 1.204 kg/m³, T∞ 293.15 K). The site is 35–42 °C, RH 10–25 % (met file header; '
+     'SOW §3.1) at about 750 m (windload basis memo §2.1a, the only elevation on file); the production solve uses '
+     '308.15 K ambient. Because ρ∞·T∞ = p/R, only pressure moves D*. At about 92.6 kPa, D* = '
+     f'{D_site:.2f} m (+{100*(D_site/D_rep-1):.1f} %) for 35–42 °C; humidity is negligible. The index becomes '
+     f'{D_site/0.125:.1f} at 0.125 m ({D_site/0.25:.1f} at 0.25 m; {D_site/0.5:.2f} at 0.5 m): site conditions push it '
+     'further above the band. The site elevation/pressure is not recorded in any project data file and must be '
+     'confirmed from a project record.', False)])
 
-h('5. Can the item close, and what would settle it')
-para('No. Item 4 stays OPEN, and item 10 stays held with it. Rev B §6 does not meet QA-VS §3 or §6: the three-grid table is presented as verification evidence, the required values sit only in Appendix C, and no criterion-and-margin sentence is given. Under §3, rev B cannot carry a Reviewing Engineer signature. Item 4 would be settled by the following, with no new runs:')
-num(' Your written rulings on the two points in §2.', 'Decision (M. Falk): ', restart=True)
-num(' From the existing fine-grid study output: the Pope probe coordinates, the averaging window (start, end, number of cycles), the SGS closure, and the refinement-zone radius and height. If these are not on record, the 84 % cannot be shown to meet §5.2, and acceptance has no basis.', 'Records (R. Ellsworth / G. Selby): ')
-num(' Rewrite §6 with these values in the body: Q = 30.1 MW; D* = 3.74 m (or ≈ 3.88 m at the stated site pressure); dx = 0.125 m; D*/dx ≈ 30, out of band; Pope 84 % with probe and window; the SGS closure; and "Acceptance rests on QA-VS §5.2, met by 4 percentage points." Move the three-grid table to an appendix labelled as a sensitivity study, with no GCI. Correct App. C and the study and log claims listed in §1.', 'Report (G. Selby): ')
-num(' This basis covers only the rev B study result on OAS-WUI-01_revC. Each production LES case, and any revD remesh (checklist item 7), will need its own D*/dx and Pope statement.', 'Scope limit: ')
+H('6.  Can Item 4 close? What would settle it (no new runs)')
+P('Not on the present record. Report §6 shows a three-grid table as verification and puts Q̇, D*, dx, D*/dx and the '
+  'Pope fraction in Appendix C. QA-VS §6 classes that as a non-compliant Verification section, and §3 says such a '
+  'report "shall not carry a Reviewing Engineer signature". Phase 1 rev B stays held on Item 4. These steps would '
+  'settle it:', space=2)
+B(' Your written ruling on the §3 question: whether Pope alone is adequate for this end use.', '1. Reviewing Engineer (M. Falk).')
+B(' From the existing study output, state in writing the Pope averaging window, the probe coordinates and the SGS '
+  'closure, and confirm Q̇ = 30.1 MW as the integrated HRR actually applied in the study runs.', '2. Study author (R. Ellsworth).')
+B(' Rewrite report §6 Verification so the body states: LES with the named SGS closure; Q̇ 30.1 MW; D* ≈ '
+  f'{D_site:.2f} m on site ambient values (≈ 92.6 kPa, 308–315 K), with the sea-level 3.74 m shown only as the '
+  f'as-reported comparison; dx 0.125 m in the fire region; D*/dx ≈ {D_site/0.125:.0f}, outside 5–10 on the high side; Pope 84 % at the stated probe and window; and the §3(d) '
+  'sentence: "Acceptance rests on QA-VS §5.2 alone, met by 4 percentage points; §5.1 is not met." Move the three-grid '
+  'table to an appendix labelled "sensitivity study". Its non-monotonic T_peak (1420/1487/1461 K) is the expected LES '
+  'behaviour under QA-VS §4, and no GCI may be computed from it. Delete the "7.5, within band" and "PASS on both '
+  'criteria" statements. State that the evidence is from the fluid-only study grid and does not cover the production '
+  'mesh. Remove the "every solved case" claim from §5.3.', '3. Originating Engineer (G. Selby).')
+B(' Item 4 can close only after you rule that Pope alone is adequate and steps 2–3 are in the report, with the site elevation/pressure used for D* confirmed from a project record. If you rule that '
+  'both criteria are required, the item stays open until a re-meshed and re-run LES is on file. That work is outside '
+  'this note.', '4. Closure condition.')
+PR([('Related records, flagged and not decided here. ', True),
+    ('(a) The production mesh log, completed 10:26 on 10/09/2025, quotes the fine study grid (11.20 M cells, "confirming" '
+     'dx = 0.5 m). The fine study grid was checkMeshed at 10:47 the same day, and its 5 h 45 m solve ended in the '
+     'afternoon. The study run provenance should be confirmed from the scheduler records. '
+     'cluster_job_accounting_2025Q3.csv ends at 10/01/2025, so it cannot confirm them. '
+     '(b) All resolution evidence is on OAS-WUI-01_revC. RevD arrived at 16:12 on 10/09/2025. D* does not depend on '
+     'geometry, but any production-mesh evidence depends on Item 7. '
+     '(c) OAS_case_setup_from_DWA.txt has no combustion and uses ρ∞ = 0.4 kg/m³. It cannot support any D* basis, '
+     'and it belongs under Items 2 and 3. '
+     '(d) The LES setup memo with the D*/dx and Pope basis (SOW §4 item 2, Sprint 2 due 10/20/2025) is not on file. '
+     '(e) Releasing rev B with Item 4 unresolved requires QA-VS §5 escalation to M. Falk as Reviewing Engineer before '
+     'release and QA-VS §7 action by G. Selby as Owner; this note is the notice to both. '
+     '(f) The checklist legend lists Items 2–7, 9 and 10 as open, but the sign-off block lists only 2–7 and 9 for '
+     'closure; Item 10 (held pending the others) should be added to the sign-off list.', False)])
 
-p = doc.add_paragraph(); p.paragraph_format.space_before = Pt(6)
-r = p.add_run('Files relied on (project paths under /Projects/CFDME-2025-041_Ocotillo_WUI/): peer_review_checklist.docx item 4; Phase1_report_revB.docx §5–§6, App. C; scoping_memo_20251008.docx §2, §5.1; Case/verification/three_grid_study_outputs.txt; Case/logs/log.snappyHexMesh_20251009.txt and log.solve_20251009_attempt3.txt; Data/site_met_avra_valley_2015-2024.csv; windload_basis_memo.pdf §2.1a; 20251006 Buckhalter e-mail; Firm/QA/CFDME_QA_Verification_Standard_rev3.pdf.')
-r.font.size = Pt(7.5); r.italic = True
-
+P('Prepared from records on /filesystem as listed. Revision A. No simulation was run for this note.', italic=True, size=8.5)
 doc.save('/filesystem/CFDME-2025-041_resolution_note_revA.docx')
-print('ok')
+print('saved')

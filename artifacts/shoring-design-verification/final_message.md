@@ -1,37 +1,44 @@
-I checked all five defects against the files. All five were real and I fixed each one, then re-opened the memo (now 13 pages including a new Appendix A) and confirmed every change is in it. The conclusion is unchanged: Item 048 is **NOT VERIFIED**, its status stays **Open**, and the plant-room excavation does not start on 08/10/2026.
+I checked all eight of the reviewer's defects against the record, and every one was real. I fixed all of them and regenerated the memo. On re-opening it, all the template sections are still there, no instruction text is left, and it now runs to 13 pages. **Item 048 is still not verified: it stays Open and the 08/10/2026 plant-room excavation stays on hold.**
 
-**Fixes made:**
-1. **Distribution list.** The Project Directory's hold-point release list (§5.4) does include Marcus Whitfield (Rowan Bay, field) and Talia Brennard, PE (Vantree, records), and they were missing from the memo. I added both to the cc line, which now says the memo goes out under that list. Memo §5.3 names all six people on the list, plus the extra copies to Kelbrook, Kesterline (through Rowan Bay), Nimkar and Prokopiou.
-2. **Block B cutoff that doesn't exist.**
-   - Register Item 006 was closed on 07/10/2025 on a "cutoff wall toed at El. 722.0, no active drawdown" that no design contains, and Rev.2 depends on active pumping. Findings 4.5 and 4.9 now say so.
-   - They also set out the circular reliance: 31-DW-A defers Block B to the shoring, the shoring defers groundwater to 31-DW-A, and the S-101 notes point groundwater control to 31-DW-A, which excludes Block B.
-   - §5.2 now asks Calloway Braddock to correct the S-101 groundwater note.
-   - §5.4 adds a register entry reopening Item 006 under A. Vance, 07/20/2026.
-3. **False claim about the calculation file.** The memo said the script was "held on the Item 048 review file", which wasn't true. I removed that and added Appendix A, which sets out the inputs, formulas and results for 15 checks. The numbers match my re-run calculations exactly.
-4. **Record gaps.** Finding 4.12 now covers:
-   - The Thelbridge letter of 08/22/2025 and the Calloway Braddock letter of 09/04/2025 are not in the files.
-   - Item 010 was closed on 08/15/2025, before the 08/22/2025 letter said to carry its comments.
-   - Two submittal-register rows for Rev.0 carry notes dated after the rows themselves (05/28/2026 and 06/02/2026).
-   - Rev.2 cites Spec 31 20 00 as "Earthwork and Support of Excavation". It is actually Earth Moving and points shoring design to 31 50 00.
-   - Action AI-26-06 (Thelbridge comments on Rev.1, due 07/17/2026) was missed; this memo provides those comments.
-   
-   I also asked for the missing letter and for 31 50 00 Rev.2.
-5. **Which strength value governs.** The design basis memo (§9) makes the GIR "the controlling document for all soil parameters", with conflicts "resolved in favor of the report". Basis B1 and Finding 4.2 now cite this. The GIR's Su of 900 to 1,100 psf therefore governs over Kesterline's 1,400 psf and the 1,820 psf in the pile calculation (CB-GEO-004), and no further ruling is needed.
+**What I fixed:**
+1. **Water pressure below the bottom of the pit and the toe in the aquifer (high).**
+   - The geotechnical report §8.2(3) requires the sheeting to be designed for the difference in water pressure across it. Rev.2 carries water pressure only down to subgrade, so it leaves out about 998 psf over the 6.5 ft embedment: 6,490 lb/ft, or 147,638 ft-lb/ft of extra moment.
+   - With that load added, the toe factor of safety is 0.96 even at Kesterline's own clay strength of 1,400 psf, and 0.50 at 1,100 psf.
+   - Lowering the sheet tip to El. 719.5 puts it in the aquifer below the clay. That reverses the basis recorded when Item 006 was closed: a cutoff wall toed in the clay at El. 722.0, with no pumping. It is also why the dewatering plan 31-DW-A covers Block A only. There is also no detail for sealing the clay layer at the toe, which report §9.6 requires.
+2. **Settlement under the mat (medium).** My earlier "cannot be evaluated" was wrong; the report's soil parameters settle it. The added load at mid-depth of the clay (358.8 psf) gives about 2.1–2.4 in ultimate settlement. My method gives 2.06 in for the report's 300 psf example, against its 2.1 in. That is more than the 1.0 in limit in Spec 31 20 00 §3.6. So the excavation as designed would cause settlement under the mat, and extra drag-down on the piles, beyond tolerance.
+3. **Third clay strength (medium).** The EOR's pile calculation CB-GEO-004 uses 1,820 psf, citing the same report. I flagged this conflict with 900–1,100 psf (logged) and 1,400 psf (Kesterline). Kelbrook must now confirm which strength governs for each use, cross-referred to Item 049.
+4. **Anchor testing (medium).** Rev.2 drops the Rev.1 creep testing and treats the proof test as proof of performance. It also relabels the 20 psi bond stress from a design value to an ultimate one. Its factor of safety of 1.93 is below the usual 2.0. Performance and creep tests to PTI DC35.1 / FHWA are now required as a hold point before production anchors.
+5. **Distribution (medium).** The memo is now issued on Distribution List 5.4 (Hold-Point Release), adding M. Whitfield (Rowan Bay field) and T. Brennard (Vantree). Kelbrook and the Thelbridge reviewers remain as extra copies.
+6. **Other conditions on the 08/10/2026 start (medium).** The start is also conditional on closing Item 049 and on the groundwater part of Item 056, so closing Item 048 alone would not release it. Under the 07/09/2026 meeting minutes, no mobilization (sheet piles, anchors or wells) may begin before written verification.
+7. **Rev.1 sections still in force (low).** The §11.4 wale is sized for the dry-case 15,700 lb/ft. The §13.2 action level stops excavation at 1.20 in of deflection, below Rev.2's predicted 1.3 in. Both are now in the findings and in the table as checks that cannot be carried forward.
+8. **Record discrepancies (low).**
+   - The EOR is to correct S-101's reference to S-201/4, which is a waterstop detail, and issue the missing boundary detail.
+   - Deep piezometer P-04 in boring B-04, inside the pit and sealed through the clay, must be protected or grouted closed full depth, and replaced outside the pit.
+   - Rev.2 must be formally transmitted through Rowan Bay, with EOR review.
+   - Register errors are noted for correction: specification section 31 41 00 vs 31 50 00, the Rev.0 dates, the Item 010 response date being earlier than the letter it cites, and the comments due under minutes action AI-26-06.
 
-**Main findings (unchanged):**
-- **Rev.2 doesn't match Rev.1.** Its table of which sections it replaces uses the wrong titles, so Rev.1's dry-excavation basis and Sections 8 and 11 to 14 stay in force.
-- **The sheet-pile toe fails.** Its safety factor is 0.81 at 1,100 psf and 0.31 at 900 psf, against 1.5 required (1.55 only with 1,400 psf). The toe also cuts through the clay seal over the aquifer.
-- **The anchors are bonded in the wrong layer.** The bonded length (El. 736.9 to 728.7) is in clay, the record has no bond value for that clay, and at the GIR strength each anchor carries 89.4 to 111.5 kips against 108.6 kips stated.
-- **Base heave depends on relief wells that haven't been designed or submitted.** The hold at El. 732.0 gives a safety factor of 1.15, so it needs to be at El. 735.6 or higher. The stop trigger at El. 727.0 gives 1.48.
-- **The pit conflicts with the foundation plan.** On S-101 it sits inside the mat footprint, about 1 ft from the nearest pile row.
+**Outcome:**
+- **Checks that carry forward as they stand:** the logged water levels, the water and overburden parts of the lateral load, the seals on the wells and gauges through the clay, the tendon capacity (140 kips), and the PZ-35 section capacity (121 kip-ft/ft).
+- **Checks that cannot:** all the others, including the clay-dependent toe check (factor of safety 0.31–0.81, or 0.96 with the omitted water pressure, against 1.5 required). The anchors bond in clay, not sand and gravel (0.60–0.74). Base heave relies on undesigned relief wells: 0.58 at the logged water pressure and 1.48 at Kesterline's stop trigger. The excavation pause must start at El. 735.6, not El. 732.0.
+- **Effect on permanent work:** the anchors would pass through the mat's elevation band and the pile group. Pumping would cause about 2.1–2.4 in of settlement against a 1.0 in limit. The wall is not stable on the logged clay strength. Excavation would also cut P-04, opening a path through the clay into the aquifer at the pit base.
+- **Needed before excavation (7 items):**
+  1. Kelbrook: confirm the clay strength and other design parameters, and assess settlement and drag-down.
+  2. Rowan Bay: a Block B dewatering submittal, including the P-04 work and reconciliation with Item 006.
+  3. Kesterline: a complete sealed resubmission.
+  4. Rowan Bay: a survey of the built piles and mat edge, with an anchor clearance check.
+  5. Calloway Braddock (EOR, G. Nash): confirm the mat and piles can take the effects, check uplift on the plant-room slab, and correct the S-201/4 reference.
+  6. Rowan Bay, with EOR review: formal transmittal of Rev.2 or its replacement.
+  7. Thelbridge: log the submittals and verify again.
+- **08/10/2026 start:** not released. Only 21 days remain, and dewatering would have to be running by 07/27/2026. Rowan Bay is to report the effect on the schedule.
 
-**Effect on the built Block B work, and what is needed before excavation (both unchanged):**
-- **Effect:** the excavation would remove lateral support from the piles and move the ground around them. Pumping would compress the clay under the piles and mat, adding 717.6 psf, about 14 times its 50 psf margin. Kelbrook and Calloway Braddock still have to compute the resulting settlement and pile downdrag.
-- **Needed:** a consolidated sealed Rev.3 from Kesterline (through Rowan Bay); a Block B dewatering submittal and pile/mat monitoring from Rowan Bay; the strength value, settlement and downdrag from Kelbrook; and pile/mat effects, movement limits and the S-101 corrections from Calloway Braddock.
+**Register response for Item 048** (A. Vance, 07/20/2026):
+- **Response:** "NOT VERIFIED…", covering the toe failure including the omitted water pressure and the Item 006 reversal, the anchors, base heave, the supersession errors, the 2.1–2.4 in settlement, P-04, and the hold on excavation and mobilization (also conditional on Items 049 and 056). 31-SH-B is returned Revise and Resubmit. The full text is in the memo.
+- **Status:** Open (Not Verified; excavation hold). The verification date stays blank.
 
-**08/10/2026 start:** nothing is released and no new date is set. Rev.1 still requires 14 days of pumping before digging, which would mean a system running by 07/27/2026, and none has been designed.
-
-**Register response (A. Vance, 07/20/2026):** the NOT VERIFIED summary is in memo §5.4, with status Open, no verification date, and the Item 006 reopening. I haven't edited the register spreadsheet; the entries are in the memo for you to record.
+I still have not entered this in the register spreadsheet.
 
 Files are in /filesystem:
 - Thelbridge_Verification_Memo_Item048_BlockB.docx
+- _work/build_memo.py (generates the memo; the previous version is kept as _work/build_memo_v1_backup.py)
+- _work/item048_checks.py (the recalculation, now including the new checks)
+- _work/item048_checks_output.txt (its results)

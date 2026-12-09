@@ -1,0 +1,77 @@
+== A. Primary consolidation, KGI Rev.2 Sec 8.1 equation (NC, Cc) ==
+Cc*H/(1+e0) = 31.500 in ; log10(2750/1850) = 0.1722 ; Sc = 5.42 in
+== B. Split Cr to sigma'p then Cc ==
+Cr part 0.059 in + Cc part 5.058 in = 5.12 in
+  Table 8-1 check q=100: Sc=0.72 in
+  Table 8-1 check q=300: Sc=2.06 in
+  Table 8-1 check q=600: Sc=3.84 in
+  Table 8-1 check q=1000: Sc=5.91 in
+  Table 8-1 check q=1200: Sc=6.84 in
+== C. Effective stress at mid-clay El.729 from unit weights ==
+total stress 2496 psf; u(hydrostatic WT 742)=811.2 -> s'0=1685 psf; u(linear head 742->738, head at mid 740.0)=686.4 -> s'0=1810 psf
+  s'0=1685: OCR=1.13 Sc=4.47 in
+  s'0=1810: OCR=1.05 Sc=4.96 in
+== D. Total predicted = immediate (CB-GEO-007 Sheet 3) + consolidation ==
+F-C6: 0.9+5.42 = 6.32 in vs 1.0 in ; ratio Sc/tol=5.4
+  dsig giving Sc=1.00 in: 140 psf
+  dsig giving Sc=0.10 in: 14 psf
+== E. Time rate ==
+ cv=0.04: t50=399 d (1.1 yr), t90=1717 d (4.7 yr)
+ cv=0.042: t50=380 d (1.0 yr), t90=1635 d (4.5 yr)
+ elapsed 196 d since baseline; Tv=0.102; U(instant load)=0.36
+== F. Monitoring (Settlement_Monitoring_BlockC.xlsx, Readings row 06/26/2026) ==
+  MP-8-MP-12 L=24 ft diff=0.23 in  ang=1/1252
+  MP-3-MP-7 L=24 ft diff=0.23 in  ang=1/1252
+  MP-6-MP-10 L=24 ft diff=0.22 in  ang=1/1309
+  MP-11-MP-12 L=26 ft diff=0.18 in  ang=1/1733
+  MP-3-MP-4 L=26 ft diff=0.17 in  ang=1/1835
+  max total -0.61 in = 61% of 1.0 in
+  MP-7 increments first3 avg 0.03  last3 avg 0.06333333333333334 sum 0.61
+  at latest rate 0.0050 in/day, days to 1.0 in = 78 -> 2026-09-12
+== G. q_net check (CB-GEO-007 Sheet 2) ==
+  F-C1: P=272 k, B=8.5 ft, P/B2=3765 psf vs tab 3590 (+4.9%)
+  F-C2: P=352 k, B=9.5 ft, P/B2=3900 psf vs tab 3720 (+4.8%)
+  F-C3: P=344 k, B=9.5 ft, P/B2=3812 psf vs tab 3635 (+4.9%)
+  F-C4: P=265 k, B=8.5 ft, P/B2=3668 psf vs tab 3495 (+4.9%)
+  F-C5: P=423 k, B=10.5 ft, P/B2=3837 psf vs tab 3650 (+5.1%)
+  F-C6: P=432 k, B=10.5 ft, P/B2=3918 psf vs tab 3730 (+5.1%)
+  F-C7: P=412 k, B=10.5 ft, P/B2=3737 psf vs tab 3555 (+5.1%)
+  F-C8: P=400 k, B=10.5 ft, P/B2=3628 psf vs tab 3450 (+5.2%)
+  F-C9: P=346 k, B=9.5 ft, P/B2=3834 psf vs tab 3660 (+4.7%)
+  F-C10: P=338 k, B=9.5 ft, P/B2=3745 psf vs tab 3570 (+4.9%)
+  F-C11: P=268 k, B=8.5 ft, P/B2=3709 psf vs tab 3540 (+4.8%)
+  F-C12: P=264 k, B=8.5 ft, P/B2=3654 psf vs tab 3480 (+5.0%)
+== H. Schmertmann reproduction F-C6 ==
+  sum=0.0468; Si=0.90 in; with q=3918 psf: C1=0.869 Si=0.96 in
+== I. 2:1 check of dsig at mid-clay, single footing F-C6 ==
+  CB-GEO-007 El.740.5: z=11.5 ft; 432k/(10.5+z)^2 = 893 psf
+  S-201 Rev.4 El.746.0: z=17.0 ft; 432k/(10.5+z)^2 = 571 psf
+== J. e0 sensitivity w=27% ==
+  e0=0.75; Sc=5.96 in
+== K. Sensitivity summary ==
+ B-09 s'0 = 1673 psf
+  Base: NC, s'0 1850, dsig 900: Sc=5.42 in; total with Si 0.90 = 6.32
+  Cr to s'p then Cc: Sc=5.12 in; total with Si 0.90 = 6.02
+  s'0 from B-09 profile, Cr/Cc: Sc=4.43 in; total with Si 0.90 = 5.33
+  dsig scaled +5.1% for corrected q (946 psf): Sc=5.65 in; total with Si 0.90 = 6.55
+  dsig 571 psf (10.5-ft footing at S-201 El.746.0, 2:1, single): Sc=3.68 in; total with Si 0.90 = 4.58
+== L. Boussinesq (rectangular corner formula) at mid-clay El.729, footings at El.740.5 per CB-GEO-007 ==
+  F-C1: own 799 psf, with all 12 847 psf -> Sc=5.16 in
+  F-C2: own 988 psf, with all 12 1052 psf -> Sc=6.16 in
+  F-C3: own 966 psf, with all 12 1029 psf -> Sc=6.05 in
+  F-C4: own 779 psf, with all 12 825 psf -> Sc=5.04 in
+  F-C5: own 1131 psf, with all 12 1196 psf -> Sc=6.82 in
+  F-C6: own 1155 psf, with all 12 1247 psf -> Sc=7.05 in
+  F-C7: own 1102 psf, with all 12 1189 psf -> Sc=6.79 in
+  F-C8: own 1070 psf, with all 12 1127 psf -> Sc=6.51 in
+  F-C9: own 971 psf, with all 12 1019 psf -> Sc=6.00 in
+  F-C10: own 949 psf, with all 12 1013 psf -> Sc=5.97 in
+  F-C11: own 787 psf, with all 12 850 psf -> Sc=5.17 in
+  F-C12: own 776 psf, with all 12 818 psf -> Sc=5.01 in
+  grid centre between C6,C7,C10,C11: 303 psf
+== M. Adjacent differential of reviewer's Boussinesq Sc (indicative) ==
+  F-C1-F-C5 24 ft: 1.66 in
+  F-C7-F-C11 24 ft: 1.62 in
+  F-C8-F-C12 24 ft: 1.50 in
+  F-C4-F-C8 24 ft: 1.46 in
+  bearing S-201 7.5x7.5 under F-C6 432 k: 7680.0 psf; F-C1 272k: 4835.555555555556

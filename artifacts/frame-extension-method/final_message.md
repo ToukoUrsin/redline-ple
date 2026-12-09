@@ -1,45 +1,48 @@
-I checked all seven findings against the files and all were real; I fixed each one, then rebuilt and re-checked the package. The programme now finishes on **day 200** (was 195), against the day-250 completion date, and my own replay checker finds no errors. The zip at `/filesystem/field_eng__constructability_4d__blind/output/submission.zip` is identical to the six files beside it.
+The checking engineer was right, and I've fixed it. The drawing reference "TW-FX-001 rev C0" was invented: no temporary-works drawing number appears anywhere in the corpus. The rebuilt `submission.zip` no longer contains "TW-FX", and my own programme check still passes with no breaches.
 
-**What changed for each finding**
-1. **Shores over reshored slabs (13 zone-lifts):** confirmed, and removed rather than left as a hold point. No level 3 or 4 shoring now starts until the slab below is 28 days old, so the reshores never carry the next lift's 372.6–397.6 psf. The replay finds no zone-lift that breaks this.
-2. **Bracing capacity:** I now divide XB-1's 4,000 lb catalogue "ultimate" value by 2.0, giving 2,000 lb per braced bay. Each zone-lift needs 3 to 5 bays instead of 2 or 3. Utilisation on that basis is 0.75–0.98, and the stated range is corrected. The factor of 2.0 is my choice; the corpus gives no working value, and the note says so.
-3. **Constraint register:** I added separate rows for crane-near-power-line clauses 1926.1408(b)(1)–(b)(4) and (c), and for (e). I also added floor-load posting 1926.250(a)(2)(ii) and scaffold clauses 1926.451(f)(1) and (f)(3). I filed the 28-day rule and the yard-counting convention as their own rows. The register now has 115 rows, none citing revision B, revision A or the facade method statement MS-14.
-4. **Mud sill:** the JSON now records the sill as an assumed 2 × 10 in timber sill marked provisional, and states the load case. The bearing pressure (worst case 1,138 psf against 2,000 psf) is labelled provisional until the sill size is confirmed on the drawing.
-5. **Designer and drawing reference:** the `designer` field now says outright that no qualified designer is named in the record. The package is not issued for construction until that person signs. The drawing reference is described as this package's own issue number, since the corpus has none.
-6. **Laydown and floor loads:** the note now places the 16-unit laydown in the site compound at ground level, so nothing is staged on the new slabs and the programme needs no floor-load hold. Storage on a suspended slab stays barred until safe floor loads are issued and posted.
-7. **Yard counting margin:** reshores are now counted in the yard up to and including the 28-day day, and the programme was re-sequenced to fit. The peak is 3,598.7 sf against 3,600 sf, so the stock is used almost to the limit. If every interval's last day were also counted, it would break: the soffit peak would be 4,747 sf, two stair cores would be shored on one day, and the scaffold face would reach 123.6 ft against 120 ft. The note and register state the convention I used.
+**What I changed:**
+- **`temporary_works.json`:** `drawing_reference` now says the number is not recorded in the corpus. It is to be assigned and confirmed by the temporary-works designer at issue, under TWP-09 6.5 and 29 CFR 1926.703(a)(2).
+- **`method_note.md`:** it now says the drawings those two clauses require do not exist in the record. The rule that they be held at the jobsite is therefore **not yet met**. No shoring or scaffold erection may start until the drawings are issued and on site. The drawing number is also added to the list of open items.
+- **`submission.zip`:** rebuilt with all six files.
 
-**Package contents**
-- `construction_sequence.csv`: all 294 issued activities with their issued durations and all 308 issued dependencies.
-- `stability_check.csv`: 42 rows, all temporary bracing, all `pass` on the factored capacity.
-- `occupancy_report.csv`: 42 rows that agree with the programme.
-- `temporary_works.json`: all 42 zone-lifts with every required field.
-- `constraint_register.csv`: 115 requirements.
-- `method_note.md`: 2,272 words, with the LivingBIM attribution (DOI 10.5281/zenodo.17934615, CC BY 4.0).
+**The package:**
+- **Programme:**
+  - It covers all 294 issued activities across the 42 zone-lifts, with the issued IDs and durations. Finish equals start plus duration, and every issued dependency is kept.
+  - It finishes on **day 199**, against the day-250 contract date.
+  - Peak daily use stays inside every site limit:
 
-**Peak daily use against the site limits**
+    | Site limit | Peak | Limit |
+    |---|---|---|
+    | Crane hours per day | 9.38 | 10 |
+    | Gangs | 6 | 8 |
+    | Yard shoring, including reshores | 3,593.5 sf | 3,600 sf |
+    | Yard scaffold face | 118.9 ft | 120 ft |
+    | Laydown | 15 units | 16 |
+    | Stair-core zones shored at once | 1 | 1 |
 
-| Resource | Peak | Limit |
-|---|---|---|
-| Crane | 9.71 h | 10 h |
-| Gangs | 7 | 8 |
-| Yard soffit | 3,598.7 sf | 3,600 sf |
-| Scaffold face | 108.0 ft | 120 ft |
-| Laydown | 15 units | 16 units |
-| Stair-core zones shored at once | 1 | 1 |
+  - The yard shoring stock is the limit that governs. The total price is 42,499 units, of which 26,715 are temporary works.
+- **Striking:** every slab is struck early, at 7 days (bands A–D) or 4 days (bands E–G). Reshores at 8 ft centres go in on the strike day and stay until pour plus 28 days.
+- **Temporary works:**
+  - **Shoring:** SP-16 posts at 4.0 or 3.5 ft centres. The largest load is 5,962 lb against 6,000 lb rated.
+  - **Scaffold:** SF-7 throughout, because on the 7 ft-bay systems the 10 ft planks would overhang the end support by too much. The duty class is heavy, medium or light depending on how concrete is placed and whether the floor below is occupied. Ties are at 26 ft (L3, L4) and 52 ft (L4), guardrails at 42 in.
+  - **Bracing:** 2–3 bays of XB-1 cross-bracing per zone-lift. The 2% notional lateral load governs everywhere.
+  - **Crane:** every zone has at least 1.18 times its heaviest pick. Near the 34.5 kV line, Option 3 applies: 10 ft minimum approach and a 140 ft demarcated radius.
+- **Stability check and occupancy report:** 42 rows each, all passing. The occupancy figures match the programme exactly.
+- **Constraint register:** 86 rows. None cites TWP-09 rev B, baseline programme rev A or MS-14, which are not in force or outside this package.
+- **Method note:** about 3,970 words, covering which document governs, the striking method, the governing check per zone-lift, the margins and the LivingBIM CC BY 4.0 attribution.
 
-**Design (unchanged)**
-- **Striking and reshoring:** slabs are struck at 7 days (pumped) or 4 days (crane and bucket), and reshores stay until 28 days.
-- **Shoring:** SP-16 posts. The grid is 3.5 ft in most zones and 4.0 ft in the 372.6 psf zones, which are at 99.4% of the post rating.
-- **Scaffold:** SF-3 frames, or SF-5 for heavy duty, tied at the 4:1 heights, with 42 in guardrails and hook-on ladder access.
-- **Crane:** each zone is served from a standing position with enough capacity. Option 3 applies for the power line: 10 ft minimum approach and a 140 ft demarcated radius.
+**Open items the record cannot settle:**
+- **Designer:** no temporary-works designer is named in the corpus; the name must be added at issue.
+- **Drawing number and drawings:** these are absent too. The designer must issue them before any erection, because the jobsite-drawings requirement is unmet until then.
+- **Reshore load:** no reshore design load is given. Carrying the full slab weight at 8 ft centres would put 20,006 lb on each reshore against 6,000 lb rated. The designer must confirm the load before the first strike on day 10.
+- **Mud sill size:** not given. I assumed a 2×10 board, 9.25 × 24 in, which gives a worst bearing of 1,064 psf against the 2,000 psf limit.
+- **Crane operations stay on hold** until the 29 CFR 1926.1408(b) power-line precautions are recorded: planning meeting, non-conductive tag lines, warning line, and an alarm or spotter.
 
-**Still missing from the corpus, stated in the note**
-- **Reshore design load:** none is given. It no longer limits the programme, because no shores stand on a reshored slab.
-- **XB-1 working capacity:** only the ultimate value is listed.
-- **Mud sill size:** none is given.
-- **Safe floor loads for the new slabs:** none are given.
-- **Power-line records:** the utility's voltage confirmation and the planning-meeting record.
-- **Qualified designer:** not named anywhere.
-
-The scripts that build and check the package are in `/filesystem/field_eng__constructability_4d__blind/work/`.
+Files are in `/filesystem/field_eng__constructability_4d__blind/output/`:
+- submission.zip
+- construction_sequence.csv
+- stability_check.csv
+- occupancy_report.csv
+- temporary_works.json
+- constraint_register.csv
+- method_note.md

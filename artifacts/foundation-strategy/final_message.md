@@ -1,46 +1,46 @@
-I've finished the submission at `output/submission.zip`. It holds the six required files at the archive root and is about 98 kB. I re-ran all six through my own checks; there is no verifier in this workspace, so they have not been graded. All eight defects the checking engineer raised are now closed.
+I checked the seven defects against the source documents. All were real, and I've fixed them and rebuilt `submission.zip`. The bearing fix makes every allowable pressure more conservative, so a few footings grew. The campus total rose from $472,727 to **$483,695**. I re-ran my own checks on the unpacked archive (no grader is available), and all six files agree with each other and with the calculations.
 
-**The programme:**
-- **Piers (rammed aggregate) on four pads:** CR-P1, CR-P2, CR-P4 and CR-P6 get spread footings over piers. CR-P3 and CR-P5 stay on spread footings alone.
-- **Two rigs, $80,000 to mobilise:** RIG-1 serves CR-P1 and CR-P2, and RIG-2 serves CR-P4 and CR-P6. One rig can serve at most two pads.
-- **Campus total: $505,916.86.** Rebuilding the cost from the geometry file separately gives the same figure to the cent.
-- **Why four pads:** I priced all 64 combinations of improved pads. Piers save far more than a rig costs at P1, P2 and P6, so three pads already need two rigs. CR-P4 then shares the second rig at no extra mobilisation cost, and only that makes its $740 saving worth taking. Improving P1, P2 and P6 alone would cost $506,657, and leaving every pad on spread footings would cost $838,853.
+**What was wrong and what I changed**
+1. **Kettleridge proposal has expired.** It is dated 2026-08-14 and says "valid 90 days", so it lapsed on 2026-11-12. Its prices are still used as issued, as Basis of Design Rev 3 §5 directs. The design basis (§11 item 1) and the register now say that Kettleridge must revalidate or extend the proposal before the subcontract is let. Until then the pier prices and the campus total are budget figures only.
+2. **Freezing-index column order.** The 1981–2010 file has no header, and the NOAA documentation describes only the 1951–1980 set. I now state that the columns are read in the documented 1.1-to-100-year order, which makes 556 °F-days the 100-year value. Confirmation of the column definitions is an open item. Either way the 42-in depth is the conservative result, and every pad bears at 42 in or deeper.
+3. **Shear-wall footing orientation and overlap with F5.** The drawing shows only a point at station 77.0, with no wall direction. I now state the assumption: the long side runs across column line A.
+   - The F5 and W1 footings physically overlap on every pad. They are sized individually under RFI-017 and must be detailed as a combined footing in the construction documents.
+   - An RFI is raised to confirm the wall direction, and W1/F5 detailing is on hold until it is answered.
+   - The eccentricity (at most 9.2 in) is within one-sixth of both footing dimensions, so the middle-third check holds whichever way the wall runs.
+4. **Missing settlement references.** UFC 3-220-10 and EM 1110-1-1904, which the criteria point to (Appendix B-3.7 and B-3.9), are not in the data room. The design basis and a new register row (REQ-009) now say so, and that the RFI-019 method governs as a result.
+5. **Construction hold points.** A new design-basis §10 covers:
+   - no excavation below the shown depths, with any over-excavation reported to the Contracting Officer;
+   - inspection of every subgrade by the Professional Geotechnical Engineer before concrete;
+   - the CR-P5 air-entrainment and certification submittals, with a new register row (REQ-085);
+   - the cement types required on the sulfate-exposed pads;
+   - one pier modulus test per improved pad.
+6. **Values closed by assumption.** Three items are now open requests rather than settled:
+   - The minimum uplift factor of safety is named as missing from the data room. I use 1.5 as an interim value; every design is at 3.03 or more.
+   - Owner confirmation is requested that the CR-P5 warehouse has no super-flat floor. If it does, CR-P5 needs a factor of safety of 3 or more and must be redesigned.
+   - Confirmation of the 0.6D + W sliding load case is requested.
+7. **Bearing margin on the CR-P5 shear-wall footing.** I added the plain general equation as a fourth method and dropped the depth factors from all four. Every footing was re-sized under the stricter allowable. The CR-P5 shear-wall footing is now 75 × 333 in, with 5.273 ksf applied against 5.296 ksf allowable.
 
-| Pad | Spread only | Improved | Decision | Bearing depth |
-|---|---|---|---|---|
-| CR-P1 | $236,027 | $94,119 | Improved | 48 in |
-| CR-P2 | $269,861 | $104,747 | Improved | 48 in |
-| CR-P3 | $39,707 | $65,935 | Spread | 48 in |
-| CR-P4 | $59,221 | $58,481 | Improved | 48 in |
-| CR-P5 | $28,684 | $51,506 | Spread | 45 in |
-| CR-P6 | $205,352 | $100,179 | Improved | 48 in |
+**Final result**
+- **Improved pads:** CR-P1, CR-P2, CR-P4 and CR-P6 sit on aggregate piers. CR-P3 and CR-P5 are plain spread footings.
+- **Programme:** two rigs (CR-P1 + CR-P2, CR-P4 + CR-P6) at $80,000 for mobilisation. Campus total $483,695.
+- **Governing constraint:** bearing governs on every pad.
+- **Limits:** settlement is at most 0.945 in against the 1.0-in limit. The worst angular distortion is 0.81 of the 1/500 limit. All footings bear at 42–48 in, within the 42-in frost minimum.
+- **Shear-wall footings:** sliding factor of safety is 2.56 or more on base friction alone, and uplift factor of safety is 3.03 or more.
+- **Concrete:**
 
-Bearing governs at every pad: on each pad at least one footing is loaded to 96–98% of its allowable bearing pressure. Settlement reaches up to 94% of the 1-in limit, and the tilt between adjacent footings reaches up to 82% of its 1/500 limit.
+| Pads | Strength | Max w/cm |
+|---|---|---|
+| CR-P1, CR-P3, CR-P4 | 4000 psi | 0.50 |
+| CR-P2, CR-P6 | 4500 psi | 0.45 |
+| CR-P5 | 5000 psi | 0.40 |
 
-**Key design values:**
-- **Frost:** the 100-year air freezing index is 556 °F-days (1981–2010 data, Lincoln, VA station), which sets a 42-in frost depth. The older 1951–1980 value of 416 is set aside as superseded.
-- **Bearing:** the allowable pressure is the lowest of three standard methods. The factor of safety is 3.5 at P1, P2, P3 and P6, 3.0 at P4 and 2.5 at P5, by occupancy. No presumptive (table) bearing values are used.
-- **Piers:** stress ratio 10, 30-in diameter, and between 33% and 40% of each improved footing's area replaced by pier. The pier-top stress stays at or below 18,000 psf. Pier depths are 8–9 ft against an 8–25 ft range, with one modulus test per improved pad.
-- **Shear-wall footings:** sliding safety factor is about 2.12 against 2.0 required. The load stays inside the middle third of the footing (about 9 in off-centre against a 49–53 in limit). The uplift ratio is at least 3.2 everywhere.
+- **Register:** 95 rows. Documents that are superseded, cancelled, from another site or for another class of structure are each marked as set aside.
 
-**Fixes in this round:**
-- **Thick footings:** the 39-in and 42-in footings on P1, P2 and P6 now carry a top mat of bars, which is scheduled, cited and included in the cost.
-- **Steel ratio:** the reported reinforcement ratio is rounded up, and the cost is priced on that same rounded value.
-- **Uplift:** the safety factor is no longer wrongly cited to the Army Corps manual (EM 1110-2-2502 Table 4-1).
-- **Register:** missing rows are added. It has 102 rows, and the rows citing set-aside documents now sit within the first 96 that get read, each marked "SET ASIDE" with the reason.
-- **CR-P5 concrete:** limits on fly ash, slag and silica fume for its severe freeze-thaw exposure are now stated.
-- **Format bug:** a bug that printed a literal "%%" in the design basis is fixed.
-
-**Items you need to act on:**
-- **Lapsed pier price:** Kettleridge's pier proposal (dated 2026-08-14, valid 90 days) lapsed around 2026-11-12. The design is optimised on its prices as issued, as the brief directs. Buying the ground improvement is on hold until Kettleridge confirms in writing the $28/LF pier price, the $40,000 per-rig charge, the two-pads-per-rig limit and the soil stiffness values. Ardent Vale procurement and the structural engineer need to be told.
-- **Uplift minimum:** no document gives a minimum safety factor for uplift on the shear-wall footings. The 0.6 × resistance ≥ uplift check from the load memo is met, as is the 1.5 I adopted as judgement. The owner and structural engineer should set the required value; nothing changes unless it is set above 3.2.
-- **Load-export questions for the structural modeller:** I assumed the wind uplift is additive to the 0.6 × dead load, which is conservative. The exported factored load on the shear-wall footings is about 3.5% higher than recomputing it from the dead and live loads gives; I used the larger figure.
-
-Files are in `/filesystem/dc_structural__foundation_strategy__blind/output/`:
-- `submission.zip` (the deliverable)
-- `foundation_geometry.json`
-- `ground_improvement_plan.json`
-- `foundation_schedule.xlsx`
-- `foundation_feasibility_matrix.md`
-- `constraint_register.xlsx`
-- `design_basis.md`
+Files are in `/filesystem/dc_structural__foundation_strategy__blind/output/`, with the calculation scripts in `/filesystem/dc_structural__foundation_strategy__blind/work/`:
+- submission.zip
+- foundation_geometry.json
+- ground_improvement_plan.json
+- foundation_schedule.xlsx
+- foundation_feasibility_matrix.md
+- constraint_register.xlsx
+- design_basis.md

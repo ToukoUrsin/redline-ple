@@ -1,38 +1,34 @@
-I checked all seven reported defects against the source files. All seven were real, and I've fixed each one. The memo has been regenerated, and I reopened it (and converted it to PDF to check the layout) to confirm the changes. The disposition is unchanged: **Item 051 is NOT VERIFIED and stays Open.**
+I reopened the memo and checked it against the checklist and the saved calculation output. Everything required is in it, and I made no changes in this pass. The memo is 7 pages and converts cleanly to PDF.
 
-**The seven fixes:**
-1. **Drawing revision that doesn't exist, and missing load source.** The S-101 revision history shows Rev.0 08/22/2025, Rev.1 10/03/2025, Rev.2 12/12/2025, Rev.3 03/06/2026 and Rev.4 05/29/2026. There is no Rev.2 dated 09/12/2025; when the calculation was issued (09/30/2025), only Rev.0 existed. The memo had wrongly called this a superseded revision. A new Finding 4.4A now records it as a document-control discrepancy. It also records that the column loads (265–432 kip) come from "structural model Rev.A (09/22/2025)", which is not in the record, so none of the footing loads can be traced. Items A1 and A3 now require the load source and the drawing revision used.
-2. **Calculation seal not evidenced.** Only the .xlsx of CB-GEO-007 is on file, and its cover refers to a signed cover in the issued PDF. The documents list now says the seal and the checker's signature (M. Halbrook) are not evidenced. New item A10 asks Gregory Nash for the sealed PDF.
-3. **Owner's Basis of Design memo (06/12/2025).** It is not in the record, and its wording (0.5 in between adjacent footings plus 1/500) differs from Article 3.6.A (0.5 in over 30 ft). I removed the claim that "the values happen to be the same". The memo now treats it as unverified and not used. New item A11 asks for the memo itself, or written confirmation that Spec 31 20 00 Rev.3 Article 3.6 supersedes it (Nash, or Rachel Marlbeck if it is an Owner document).
-4. **Which footing governs.** The calculation takes F-C6 (432 kip) as governing. The monitoring record calls C-7 the "heaviest tributary load", and MP-7 is the worst point (0.61 in against 0.58 in at MP-6). This conflict is now in Finding 4.4, and A1 requires the engineer of record to confirm the governing footing against current loads and the MP-7 data.
-5. **Wrong references to the geotechnical report.** The calculation cites §5.4 for the 4,000 psf bearing, but the report has no §5.4. It cites §4.3 for clay thickness and drainage, but the clay is described in §6.3. It cites §5.2 for unit weights, but §5.2 gives only σ'0 (the unit weights are in §6.3 and the Vantree index data). These are now in Finding 4.1, and A1 requires them to be corrected.
-6. **σ'0 contradiction.** I deleted the unsupported "750 ft grade profile" statement. The memo now says my estimate for the Block C profile is 1,685–1,810 psf, against the reported 1,850 psf, and that the source of the reported value is to be confirmed under A7.
-7. **Script label.** `item051_checks.py` now prints both the total ratio (6.3 / 6.0) and the consolidation-only ratio (5.4 / 5.1).
+**Checklist**
+- **From / To / Cc:** Rahul Nimkar, Geotechnical Reviewer, to Adrian Vance, Project Engineer, copied to Rachel Marlbeck. It is dated 07/20/2026, two days before the 07/22/2026 Level-3 pour, and is saved under the requested name.
+- **Form:** all five sections are kept (Purpose, Documents Reviewed, Basis of Review, Findings, Conclusion and Recommendation). None of the form's guidance text is left. The only addition is a Cc line under Date, because the form has no copy-to line.
+- **Contents:** what I reviewed (20 documents, each with its revision and date, and a list of items the record cites but doesn't contain). It also sets out the basis applied, nine findings with the working behind them, and the disposition. A final table lists what must be produced to close the item and who must produce each piece.
 
-**Key results (unchanged, and consistent across the memo and scripts):**
+**Numbers match the calculation output**
+- Long-term clay settlement is 5.42 in. Adding the 0.90 in short-term figure gives about 6.3 in, against a 1.0 in limit.
+- The two cross-checks give 5.12 in and reproduce the geotechnical report's Table 8-1 exactly.
+- Varying the questionable inputs gives 4.58 to 7.95 in total, so the outcome holds either way.
+- About 90% of the settlement takes 1,635 to 1,717 days (4.5 to 4.7 years).
+- Under the issued footing detail, F-C6 would put 7,680 psf on the soil, against 4,000 psf allowed.
+- Monitoring on 06/26 shows 0.61 in at the worst point. The largest difference between neighbouring points is 0.23 in over 24 ft.
 
-| Quantity | Value |
-|---|---|
-| Clay consolidation, using the calculation's own inputs | 5.42 in (5.12 in if recompression is counted first) |
-| Total settlement, adding the calculation's 0.90 in short-term figure | 6.32 in, about 6 times the 1.0 in limit |
-| Clay stress increase at which the 1.0 in limit is used up | about 140 psf |
-| Difference between neighbouring footings, from my stress check | about 1.6 in, against 0.5 in over 30 ft |
-| Bearing pressure if the 7'-6" footing on S-201 is what was built | 7,680 psf, against 4,000 psf allowable |
-| Measured settlement at MP-7 | 0.61 in on 06/26/2026, rate rising |
-| Time to reach 1.0 in at the current rate | about 78 days, around 09/12/2026 |
+**Decision**
+- **Not verified:** Item 051 is a non-conformance with Spec 31 20 00 Art. 3.6.A.
+- **Notice not given:** Art. 3.6.B requires written notice to the Engineer of Record before any further load. No such notice was found in the record.
+- **Hold:** no further load may go on the Block C footings, including the Level-3 pour where it bears on Block C. This item gives no basis to release anything.
 
-**Disposition:**
-- No additional load may go on the Block C footings until Gregory Nash, the Structural Engineer of Record, issues a written disposition (Article 3.6.B).
-- The record doesn't show whether any part of the 07/22/2026 Level-3 placement sits on Block C columns. Any part that does stays on hold.
-- The required written notice to Gregory Nash and the "approaching the limit" report were never made. The memo asks Adrian Vance to send the notice.
+**To close the item** (the full list is in Section 5.4 of the memo):
+- **Gregory Nash (Engineer of Record):** a sealed revision of the settlement calculation CB-GEO-007, and a written disposition, including the foundation fix, with Kelbrook agreeing to it.
+- **Rowan Bay:** an as-built survey of the Block C footings, plus monitoring readings taken since 06/26 under a monitoring plan from the Engineer of Record.
+- **Kelbrook:** a geotechnical review letter on the revised calculation and the disposition.
+- **Vantree:** a written explanation of why its two lab reports give different water contents for the same clay samples.
+- **Adrian Vance:** send the Art. 3.6.B notice and update the register. Rahul Nimkar then re-verifies.
 
-**Needed to close the item:** the list now runs A1–A12. A1–A3, A6, A9, A10 and A11 fall to Gregory Nash (Calloway Braddock), with Rachel Marlbeck confirming A11 if the Basis of Design memo is an Owner document. A4 and A5 (as-built footing records and continued monitoring) fall to Rowan Bay. A7 is Kelbrook's (Roscombe) and A8 is Vantree's (Brennard). A12 is the Thelbridge re-verification by Nimkar and Vance.
-
-The memo keeps all five sections and the signature block of the form, from Rahul Nimkar to Adrian Vance, with a copy line added for Rachel Marlbeck, dated 07/20/2026. No email or register update was requested, so I didn't send or change anything.
+The task didn't ask me to send or log anything in the project systems, so nothing was sent. I couldn't put a copy in the exports folder because I don't have write access there.
 
 Files are in /filesystem:
 - Thelbridge_Verification_Memo_Item051_BlockC.docx
-- work/item051_checks.py
-- work/boussinesq_check.py
-- work/item051_crosschecks.py
+- work/item051_calcs.py
+- work/item051_calcs_output.txt
 - work/build_memo.py

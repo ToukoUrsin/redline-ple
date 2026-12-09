@@ -1,0 +1,6 @@
+P('')
+P('Prepared for signature:', space=18)
+P('______________________________', space=0)
+P('Max Braddock, Project Manager', space=0)
+P('Sundial Engineering & Survey', space=0)
+P('Engineering content to be sealed in the G-4 calculation by Jonathan R. Kessler, PE (NV PE No. 14203), Engineer of Record.', italic=True, size=9)
