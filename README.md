@@ -10,13 +10,14 @@ Built by AI agents (Claude) run by Touko Ursin.
 
 | Harness | Model | Trials | Mean reward | Model cost per task |
 |---|---|---|---|---|
-| **redline, effort medium (this commit)** | Claude Opus 5.5 | 3 | **0.531** (0.506, 0.559, 0.528) | $32.36 |
+| **redline, effort medium (this commit)** | Claude Opus 5.5 | 3 | **0.531** (0.559, 0.506, 0.528) | $32.36 |
+| redline, all parts off (`BRIEF=0 AUDIT=0 NOTES=0 SELF_CHECK=0 GATE_ROUNDS=0 REVIEW_ROUNDS=0`), effort medium | Claude Opus 5.5 | 2 | 0.460 (0.464, 0.456) | $35.27 |
 | redline v3, effort high (previous commit) | Claude Opus 5.5 | 1 | 0.506 | $37.45 |
 | Organisers' Pi template | Claude Opus 5.5 | 2 | 0.472 | $4.35 |
 | redline, effort medium | Claude Haiku 5.5 | 1 | 0.291 | $1.34 |
 | Organisers' Pi template | Claude Haiku 5.5 | 1 | 0.076 | $0.06 |
 
-Paired over the 29 tasks, redline at medium beats the Pi template by +0.060 ± 0.032 on Opus (better on 16 tasks, worse on 7) and by +0.215 ± 0.034 on Haiku. Effort medium scores the same as high (+0.011 ± 0.024 for high on a 10-task subset) at lower cost. Costs are Anthropic list prices with uncached input at the cache-write rate (an upper bound), judge excluded.
+Paired over the 29 tasks at effort medium, the harness parts add +0.071 ± 0.028 over the same loop with all parts off (better on 18 tasks, worse on 6), and redline beats the Pi template by +0.060 ± 0.032 on Opus (better on 16 tasks, worse on 7) and by +0.215 ± 0.034 on Haiku. Effort medium scores the same as high (+0.011 ± 0.024 for high on a 10-task subset) at lower cost. Costs are Anthropic list prices with uncached input at the cache-write rate (an upper bound), judge excluded.
 
 `artifacts/` holds the third medium trial, exported by `eval/run.py` from the PLE kit at this harness commit. The local runs sent model calls to Claude Opus 5.5 through Anthropic's API, not Vertex AI. Per-task results of every run, the ablations and the analysis scripts are on the [`results`](https://github.com/ToukoUrsin/redline-ple/tree/results) branch.
 

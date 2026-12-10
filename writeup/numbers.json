@@ -575,7 +575,7 @@
     "pre-application-capacity-response": 7.489,
     "roof-deck-design": 7.124,
     "seismic-diaphragm-shear": 18.735,
-    "shoring-design-verification": 0,
+    "shoring-design-verification": 0.0,
     "solar-supplemental-review": 4.217,
     "solar-witness-test-package": 5.974,
     "wind-diaphragm-shear": 14.693
@@ -591,7 +591,7 @@
    "n_finished": 29,
    "mean": 0.5065,
    "usd_per_task": 37.45,
-   "usd_total": 1086,
+   "usd_total": 1086.0,
    "zero_tasks": [
     "data-hall-mep-routing",
     "data-hall-mep-routing-offset"
@@ -766,7 +766,7 @@
    "review_high": 17,
    "gate_fail_tasks": 2,
    "watch_nudge_tasks": 18,
-   "audit_findings_mean": 16,
+   "audit_findings_mean": 16.0,
    "thought_out_tasks": 7
   },
   "redline-haiku": {
@@ -834,7 +834,7 @@
      "frame-extension-method": 0.369,
      "roof-deck-design": 0.3,
      "wind-diaphragm-shear": 0.2714,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 25.298,
@@ -848,7 +848,7 @@
      "wind-diaphragm-shear": 18.462,
      "data-center-site-model": 6.193
     },
-    "minutes_median": 82
+    "minutes_median": 82.0
    },
    "lean-effmed": {
     "n": 10,
@@ -864,7 +864,7 @@
      "frame-extension-method": 0.3467,
      "roof-deck-design": 0.3,
      "wind-diaphragm-shear": 0.2571,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 8.283,
@@ -894,7 +894,7 @@
      "frame-extension-method": 0.4261,
      "roof-deck-design": 0.3143,
      "wind-diaphragm-shear": 0.273,
-     "data-center-site-model": 0
+     "data-center-site-model": 0.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 4.185,
@@ -924,7 +924,7 @@
      "frame-extension-method": 0.4185,
      "roof-deck-design": 0.3286,
      "wind-diaphragm-shear": 0.3032,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 18.358,
@@ -954,7 +954,7 @@
      "frame-extension-method": 0.3811,
      "roof-deck-design": 0.2571,
      "wind-diaphragm-shear": 0.254,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 7.637,
@@ -984,7 +984,7 @@
      "frame-extension-method": 0.4254,
      "roof-deck-design": 0.2857,
      "wind-diaphragm-shear": 0.273,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 18.985,
@@ -1014,7 +1014,7 @@
      "frame-extension-method": 0.369,
      "roof-deck-design": 0.3286,
      "wind-diaphragm-shear": 0.2556,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 5.666,
@@ -1039,12 +1039,12 @@
      "fire-test-validation-memo": 0.6875,
      "permission-to-operate-memo": 0.5227,
      "pre-application-capacity-response": 0.7179,
-     "engineers-estimate-check": 1,
+     "engineers-estimate-check": 1.0,
      "foundation-strategy": 0.7273,
      "frame-extension-method": 0.3557,
      "roof-deck-design": 0.3143,
      "wind-diaphragm-shear": 0.2063,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 3.256,
@@ -1058,7 +1058,7 @@
      "wind-diaphragm-shear": 3.182,
      "data-center-site-model": 1.863
     },
-    "minutes_median": 21
+    "minutes_median": 21.0
    },
    "lean-efflow2": {
     "n": 10,
@@ -1074,7 +1074,7 @@
      "frame-extension-method": 0.3557,
      "roof-deck-design": 0.2857,
      "wind-diaphragm-shear": 0.1841,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 2.653,
@@ -1104,7 +1104,7 @@
      "frame-extension-method": 0.3557,
      "roof-deck-design": 0.2857,
      "wind-diaphragm-shear": 0.2175,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 2.827,
@@ -1134,7 +1134,7 @@
      "frame-extension-method": 0.3557,
      "roof-deck-design": 0.2643,
      "wind-diaphragm-shear": 0.1937,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 2.31,
@@ -1164,7 +1164,7 @@
      "frame-extension-method": 0.3557,
      "roof-deck-design": 0.2857,
      "wind-diaphragm-shear": 0.2254,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 1.862,
@@ -1194,7 +1194,7 @@
      "frame-extension-method": 0.3557,
      "roof-deck-design": 0.2571,
      "wind-diaphragm-shear": 0.2365,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 2.691,
@@ -1224,7 +1224,7 @@
      "frame-extension-method": 0.369,
      "roof-deck-design": 0.2286,
      "wind-diaphragm-shear": 0.1714,
-     "data-center-site-model": 1
+     "data-center-site-model": 1.0
     },
     "cost_per_task": {
      "emergency-spillway-check": 1.406,
@@ -1249,10 +1249,10 @@
     "per_task": {
      "backfeed-energization-reply": 0.541,
      "cooling-water-flush-plan": 0.3417,
-     "data-center-site-model": 1,
+     "data-center-site-model": 1.0,
      "data-hall-device-takeoff": 0.9648,
-     "data-hall-mep-routing": 0,
-     "data-hall-mep-routing-offset": 0,
+     "data-hall-mep-routing": 0.0,
+     "data-hall-mep-routing-offset": 0.0,
      "division-26-specifications": 0.3035,
      "emergency-spillway-check": 0.3514,
      "engineers-estimate-check": 0.5652,
@@ -1317,10 +1317,10 @@
     "per_task": {
      "backfeed-energization-reply": 0.5082,
      "cooling-water-flush-plan": 0.3389,
-     "data-center-site-model": 1,
+     "data-center-site-model": 1.0,
      "data-hall-device-takeoff": 0.2957,
-     "data-hall-mep-routing": 0,
-     "data-hall-mep-routing-offset": 0,
+     "data-hall-mep-routing": 0.0,
+     "data-hall-mep-routing-offset": 0.0,
      "division-26-specifications": 0.3,
      "emergency-spillway-check": 0.6216,
      "engineers-estimate-check": 0.5652,
@@ -1376,7 +1376,7 @@
      "solar-witness-test-package": 2.155,
      "wind-diaphragm-shear": 4.88
     },
-    "minutes_median": 19
+    "minutes_median": 19.0
    },
    "lean-med29": {
     "n": 29,
@@ -1385,9 +1385,9 @@
     "per_task": {
      "backfeed-energization-reply": 0.4426,
      "cooling-water-flush-plan": 0.3222,
-     "data-center-site-model": 1,
+     "data-center-site-model": 1.0,
      "data-hall-device-takeoff": 0.2609,
-     "data-hall-mep-routing": 0,
+     "data-hall-mep-routing": 0.0,
      "data-hall-mep-routing-offset": 0.9452,
      "division-26-specifications": 0.3004,
      "emergency-spillway-check": 0.9189,
@@ -1405,7 +1405,7 @@
      "lv-cable-sizing": 0.7117,
      "mv-conveyance-study": 0.3408,
      "permission-to-operate-memo": 0.7273,
-     "pre-application-capacity-response": 1,
+     "pre-application-capacity-response": 1.0,
      "roof-deck-design": 0.2857,
      "seismic-diaphragm-shear": 0.2824,
      "shoring-design-verification": 0.4098,
@@ -1453,10 +1453,10 @@
     "per_task": {
      "backfeed-energization-reply": 0.8525,
      "cooling-water-flush-plan": 0.3278,
-     "data-center-site-model": 1,
+     "data-center-site-model": 1.0,
      "data-hall-device-takeoff": 0.2609,
-     "data-hall-mep-routing": 0,
-     "data-hall-mep-routing-offset": 0,
+     "data-hall-mep-routing": 0.0,
+     "data-hall-mep-routing-offset": 0.0,
      "division-26-specifications": 0.2938,
      "emergency-spillway-check": 0.6486,
      "engineers-estimate-check": 0.5652,
@@ -1519,35 +1519,35 @@
     "mean": 0.076,
     "usd_per_task": 0.06,
     "per_task": {
-     "backfeed-energization-reply": 0,
-     "cooling-water-flush-plan": 0,
-     "data-center-site-model": 0,
+     "backfeed-energization-reply": 0.0,
+     "cooling-water-flush-plan": 0.0,
+     "data-center-site-model": 0.0,
      "data-hall-device-takeoff": 0.0696,
-     "data-hall-mep-routing": 0,
-     "data-hall-mep-routing-offset": 0,
-     "division-26-specifications": 0,
-     "emergency-spillway-check": 0,
-     "engineers-estimate-check": 0,
-     "eor-review-corrections": 0,
-     "fill-compaction-acceptance": 0,
-     "fire-solve-convergence": 0,
-     "fire-test-validation-memo": 0,
-     "footing-settlement-verification": 0,
-     "foundation-strategy": 0,
-     "frame-extension-method": 0,
-     "heat-rejection-life-cycle-cost": 0,
+     "data-hall-mep-routing": 0.0,
+     "data-hall-mep-routing-offset": 0.0,
+     "division-26-specifications": 0.0,
+     "emergency-spillway-check": 0.0,
+     "engineers-estimate-check": 0.0,
+     "eor-review-corrections": 0.0,
+     "fill-compaction-acceptance": 0.0,
+     "fire-solve-convergence": 0.0,
+     "fire-test-validation-memo": 0.0,
+     "footing-settlement-verification": 0.0,
+     "foundation-strategy": 0.0,
+     "frame-extension-method": 0.0,
+     "heat-rejection-life-cycle-cost": 0.0,
      "landscape-sheet-revision": 0.7792,
-     "les-mesh-resolution": 0,
-     "lv-cable-sizing": 0,
-     "mv-conveyance-study": 0,
-     "permission-to-operate-memo": 0,
+     "les-mesh-resolution": 0.0,
+     "lv-cable-sizing": 0.0,
+     "mv-conveyance-study": 0.0,
+     "permission-to-operate-memo": 0.0,
      "pre-application-capacity-response": 0.1538,
-     "roof-deck-design": 0,
-     "seismic-diaphragm-shear": 0,
-     "shoring-design-verification": 0,
+     "roof-deck-design": 0.0,
+     "seismic-diaphragm-shear": 0.0,
+     "shoring-design-verification": 0.0,
      "solar-supplemental-review": 0.8571,
      "solar-witness-test-package": 0.3433,
-     "wind-diaphragm-shear": 0
+     "wind-diaphragm-shear": 0.0
     },
     "cost_per_task": {
      "backfeed-energization-reply": 0.039,
@@ -1589,16 +1589,16 @@
     "per_task": {
      "backfeed-energization-reply": 0.1639,
      "cooling-water-flush-plan": 0.2556,
-     "data-center-site-model": 0,
+     "data-center-site-model": 0.0,
      "data-hall-device-takeoff": 0.2087,
-     "data-hall-mep-routing": 0,
-     "data-hall-mep-routing-offset": 0,
+     "data-hall-mep-routing": 0.0,
+     "data-hall-mep-routing-offset": 0.0,
      "division-26-specifications": 0.1559,
      "emergency-spillway-check": 0.2703,
      "engineers-estimate-check": 0.3478,
      "eor-review-corrections": 0.1776,
      "fill-compaction-acceptance": 0.3704,
-     "fire-solve-convergence": 0,
+     "fire-solve-convergence": 0.0,
      "fire-test-validation-memo": 0.5529,
      "footing-settlement-verification": 0.3871,
      "foundation-strategy": 0.2812,
@@ -1655,12 +1655,12 @@
     "mean": 0.528,
     "usd_per_task": 40.81,
     "per_task": {
-     "backfeed-energization-reply": 1,
+     "backfeed-energization-reply": 1.0,
      "cooling-water-flush-plan": 0.4353,
-     "data-center-site-model": 1,
+     "data-center-site-model": 1.0,
      "data-hall-device-takeoff": 0.2435,
-     "data-hall-mep-routing": 0,
-     "data-hall-mep-routing-offset": 0,
+     "data-hall-mep-routing": 0.0,
+     "data-hall-mep-routing-offset": 0.0,
      "division-26-specifications": 0.3246,
      "emergency-spillway-check": 0.6486,
      "engineers-estimate-check": 0.5652,
@@ -1717,6 +1717,142 @@
      "wind-diaphragm-shear": 8.833
     },
     "minutes_median": 49.9
+   },
+   "lean-medbare29": {
+    "n": 29,
+    "mean": 0.464,
+    "usd_per_task": 31.33,
+    "per_task": {
+     "backfeed-energization-reply": 0.7541,
+     "cooling-water-flush-plan": 0.3444,
+     "data-center-site-model": 1.0,
+     "data-hall-device-takeoff": 0.2261,
+     "data-hall-mep-routing": 0.0,
+     "data-hall-mep-routing-offset": 0.5709,
+     "division-26-specifications": 0.3227,
+     "emergency-spillway-check": 0.6216,
+     "engineers-estimate-check": 0.5435,
+     "eor-review-corrections": 0.2957,
+     "fill-compaction-acceptance": 0.5833,
+     "fire-solve-convergence": 0.6667,
+     "fire-test-validation-memo": 0.7837,
+     "footing-settlement-verification": 0.5484,
+     "foundation-strategy": 0.7367,
+     "frame-extension-method": 0.4263,
+     "heat-rejection-life-cycle-cost": 0.3857,
+     "landscape-sheet-revision": 0.7532,
+     "les-mesh-resolution": 0.439,
+     "lv-cable-sizing": 0.8726,
+     "mv-conveyance-study": 0.0,
+     "permission-to-operate-memo": 0.5227,
+     "pre-application-capacity-response": 0.2564,
+     "roof-deck-design": 0.2571,
+     "seismic-diaphragm-shear": 0.2706,
+     "shoring-design-verification": 0.3525,
+     "solar-supplemental-review": 0.2078,
+     "solar-witness-test-package": 0.4179,
+     "wind-diaphragm-shear": 0.2825
+    },
+    "cost_per_task": {
+     "backfeed-energization-reply": 3.757,
+     "cooling-water-flush-plan": 10.03,
+     "data-center-site-model": 3.105,
+     "data-hall-device-takeoff": 50.436,
+     "data-hall-mep-routing": 31.821,
+     "data-hall-mep-routing-offset": 73.295,
+     "division-26-specifications": 29.163,
+     "emergency-spillway-check": 25.032,
+     "engineers-estimate-check": 6.573,
+     "eor-review-corrections": 24.691,
+     "fill-compaction-acceptance": 3.342,
+     "fire-solve-convergence": 10.441,
+     "fire-test-validation-memo": 42.226,
+     "footing-settlement-verification": 8.399,
+     "foundation-strategy": 13.75,
+     "frame-extension-method": 4.179,
+     "heat-rejection-life-cycle-cost": 235.261,
+     "landscape-sheet-revision": 7.879,
+     "les-mesh-resolution": 2.153,
+     "lv-cable-sizing": 7.327,
+     "mv-conveyance-study": 149.352,
+     "permission-to-operate-memo": 5.022,
+     "pre-application-capacity-response": 3.987,
+     "roof-deck-design": 8.79,
+     "seismic-diaphragm-shear": 8.366,
+     "shoring-design-verification": 129.818,
+     "solar-supplemental-review": 1.947,
+     "solar-witness-test-package": 4.07,
+     "wind-diaphragm-shear": 4.305
+    },
+    "minutes_median": 54.0
+   },
+   "lean-medbare29b": {
+    "n": 29,
+    "mean": 0.456,
+    "usd_per_task": 39.21,
+    "per_task": {
+     "backfeed-energization-reply": 0.7541,
+     "cooling-water-flush-plan": 0.4405,
+     "data-center-site-model": 1.0,
+     "data-hall-device-takeoff": 0.2435,
+     "data-hall-mep-routing": 0.0,
+     "data-hall-mep-routing-offset": 0.0,
+     "division-26-specifications": 0.2914,
+     "emergency-spillway-check": 0.3514,
+     "engineers-estimate-check": 0.5435,
+     "eor-review-corrections": 0.3082,
+     "fill-compaction-acceptance": 0.2593,
+     "fire-solve-convergence": 0.5814,
+     "fire-test-validation-memo": 0.5962,
+     "footing-settlement-verification": 0.5484,
+     "foundation-strategy": 0.8126,
+     "frame-extension-method": 0.4286,
+     "heat-rejection-life-cycle-cost": 0.3857,
+     "landscape-sheet-revision": 0.8831,
+     "les-mesh-resolution": 0.5366,
+     "lv-cable-sizing": 0.6988,
+     "mv-conveyance-study": 0.366,
+     "permission-to-operate-memo": 0.8182,
+     "pre-application-capacity-response": 0.2821,
+     "roof-deck-design": 0.2714,
+     "seismic-diaphragm-shear": 0.2118,
+     "shoring-design-verification": 0.3361,
+     "solar-supplemental-review": 0.2208,
+     "solar-witness-test-package": 0.7761,
+     "wind-diaphragm-shear": 0.2889
+    },
+    "cost_per_task": {
+     "backfeed-energization-reply": 4.706,
+     "cooling-water-flush-plan": 22.139,
+     "data-center-site-model": 1.933,
+     "data-hall-device-takeoff": 66.676,
+     "data-hall-mep-routing": 55.441,
+     "data-hall-mep-routing-offset": 69.168,
+     "division-26-specifications": 42.006,
+     "emergency-spillway-check": 2.987,
+     "engineers-estimate-check": 6.243,
+     "eor-review-corrections": 35.164,
+     "fill-compaction-acceptance": 5.825,
+     "fire-solve-convergence": 9.964,
+     "fire-test-validation-memo": 38.932,
+     "footing-settlement-verification": 6.537,
+     "foundation-strategy": 15.167,
+     "frame-extension-method": 5.541,
+     "heat-rejection-life-cycle-cost": 58.548,
+     "landscape-sheet-revision": 7.368,
+     "les-mesh-resolution": 1.559,
+     "lv-cable-sizing": 9.552,
+     "mv-conveyance-study": 542.074,
+     "permission-to-operate-memo": 6.356,
+     "pre-application-capacity-response": 2.862,
+     "roof-deck-design": 11.088,
+     "seismic-diaphragm-shear": 8.123,
+     "shoring-design-verification": 90.601,
+     "solar-supplemental-review": 1.361,
+     "solar-witness-test-package": 3.229,
+     "wind-diaphragm-shear": 5.878
+    },
+    "minutes_median": 64.8
    }
   },
   "paired": {
@@ -1888,6 +2024,41 @@
     "better": 10,
     "worse": 12
    },
+   "full:medium3-pubpi": {
+    "diff": 0.04,
+    "se": 0.044,
+    "n": 29,
+    "better": 11,
+    "worse": 14
+   },
+   "full:pi2-pubpi": {
+    "diff": -0.02,
+    "se": 0.047,
+    "n": 29,
+    "better": 9,
+    "worse": 16
+   },
+   "full:medium3-bare2": {
+    "diff": 0.071,
+    "se": 0.028,
+    "n": 29,
+    "better": 18,
+    "worse": 6
+   },
+   "full:bare2-pi2": {
+    "diff": -0.012,
+    "se": 0.022,
+    "n": 29,
+    "better": 11,
+    "worse": 13
+   },
+   "full:lean-medbare29-lean-medbare29b": {
+    "diff": 0.007,
+    "se": 0.035,
+    "n": 29,
+    "better": 9,
+    "worse": 13
+   },
    "full:medium2-pi2": {
     "diff": 0.061,
     "se": 0.039,
@@ -1916,15 +2087,20 @@
     "constraint": 0.395,
     "programmatic": 0.438
    },
+   "opus_bare2": {
+    "rubric": 0.534,
+    "constraint": 0.382,
+    "programmatic": 0.428
+   },
    "haiku_pi": {
     "rubric": 0.152,
     "constraint": 0.006,
-    "programmatic": 0
+    "programmatic": 0.0
    },
    "haiku_redline": {
     "rubric": 0.426,
     "constraint": 0.207,
-    "programmatic": 0
+    "programmatic": 0.0
    },
    "v3_high": {
     "rubric": 0.655,
